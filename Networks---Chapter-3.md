@@ -1,0 +1,153 @@
+# Networks - Chapter 3
+## 3.1
+ - Transport layer protocols are implemented in the `end systems` but `not in network routers`.
+ - On the `sending side`, the transport layer converts the application layer `messages` it receives from an a `sending application process` into transport layer `segments`.
+ - This is done by breaking the application messages into smaller chunks and adding a **transport layer header** to each chunk.
+ - The transport layer then passes the segment to the network layer at the sending end system, where the segment is encapsulated within a network-layer packet called a `datagram` and sent to the destination.
+ - Network routers only act on the network layer fields of the datagram.
+ - On the `receiving side`, the network layer extracts the transport-layer segment from the datagram and passes the segment up to the transport layer.
+ - The transport layer then processes the received segment, making the data in the segment available to the receiving application.
+
+### 3.1.2 Overview of the Transport Layer in the internet
+ - The internet's network layer protocol name is **IP - Internet Protocol**.
+ - The IP service model is **best-effort delivery service**.
+ - This mean that IP makes the best effort to deliver segments between communicating hosts, but it offers no *guarantees*.
+1. In particular, it doesn't guarantee **orderly** delivery of segments.
+2. It doesn't guarantee the **integrity** of the data in the segments.
+ - For these reasons, IP is said to be **unreliable service**.
+
+#### Transport Layer Protocols Services
+ - Extending host-to-host delivery to process-to-process delivery in what is called `multiplexing` and `demultiplexing`.
+ - Intregity checks by including `error-detection fields` in their segment's headers.
+ 
+### 3.1.3 Multiplexing and Demultiplexing
+ - The transport layer in the receiving host does not actually deliver data to  a `process`, but instead to an `intermediary socket`. 
+ - Because at any given time there can be more than one socket in the receiving host, each socket has a `unique identifier`.
+ - The format of the identifier depends on whether the socket is UDP or a TCP socket.\
+&nbsp;
+ - **Demultiplexing:** the process of delivering the data in a transport layer segment to the correct socket.
+ - **Multiplexing:** the process of gathering chunks at the source host from different sockets, encapsulating each data chunk with header information (that will be later used in demultiplexing) to create a segment and passing the segment to the network layer.
+ 
+ #### Segment Special Fields
+ ![enter image description here](https://lh3.googleusercontent.com/ChFDE5_Tf9ADimocxzyqt68q9laUpjaPAq3sErbmezYwLUzU0hthj-7N0st97lzTR6WVlCWMVD3x)\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/9f-cSt-c0PIF4vQsEjzApNsHKMGq5kGOG19QWLP4e135ujBiyUGvOUJyEGpILFEbth8Vvn0Jd2Oo)
+  - **Source Port Number Field/ Destination Port Number Field:**
+   
+      - Each port number has is a `16-bit number`, ranging from `0 to 65535`.
+      - The port numbers ranging from `0 to 1023` are called `well-known port numbers` and are `restricted`, which means that they are reserved for use by well known application protocols such as HTTP (which uses port number `80`) and FTP (which uses port number `21`).
+      - It is important to note that a UDP socket is fully identified by a `two-tuple` consisting of a `IP destination address` and a `destination port number`.
+      - The purpose of the source port number is that it serves a "return address" - When B wants to send a segment back to A.
+      - It is important to note that a TCP socket is fully identified by a `four-tuple` consisting of `IP destination address` , `destination port number`, `IP source address` and `source port number`.
+      - This means that addresses and/or source port numbers will be directed to two different sockets.
+
+## 3.5 Connection-Oriented Transport: TCP
+### 3.5.1 The TCP Connection
+ - TCP is said to be **connection-oriented** because before one application can begin to send data to another, they must send some `preliminary segments` to each other to establish the `parameters` of the `ensuing data transfer`.
+ - As part of the TCP connection establishment, both sides of the connection will initialize many TCP `state variables`.\
+ &nbsp;
+ - The TCP "connection" is not an end to end **TDM or FDM** circuit as in  **circuit-switched networks**.
+ - Nor is it a a **virtual circuit**, as the `connection state` resides *`entirely`* in the two `end systems`.
+ - Because the TCP protocol `runs only in the end systems` and not in the intermediate network elements (routers and link layer switches), the intermediate network elements do not maintain TCP connection state.\
+ &nbsp;
+  - **Full-duplex service:** if there is a TCP connection between `process A` on `one host` and and `process B` on `another host`, the application-layer data can flow from process B to process A at the *same time* as application-layer data flows from process A to process B.
+  - **Point-to-point service:** a TCP connection is between a single sender and a single receiver.
+  - **Three-way handshake:** 
+     1. The client process first informs the client transport layer that it wants to   establish a connection to a process in the server by sending a segment to the server.
+    2. The server responds with a second special TCP segment.
+    3. The client responds again with a third special segment which may contain playload.
+ - **Once a TCP connection is established and data is sent through a socket:** 
+    - TCP directs this data to the connection's **send buffer** that is set aside during the initial three-way handshake.
+    - From time to time, TCP will grab `chunks of data` from the send buffer and pass the data to the `network layer`.
+    - The TCP specification states that TCP should send that data in segments at its `own convenience`.\
+ &nbsp;
+    - The maximum amount of data that can be grabbed and placed in a segment is limited by **maximum segment size (MSS)**.
+      - Typically set by first determining the length of the *`largest link-layer frame`* that can be sent by the local sending host: (**maximum transmission unit: MTU**).
+      - Then setting the MSS to ensure that a TCP segment (when encapsulated in an IP datagram) plus the TCP/IP header length will fit into a single link layer frame. 
+      - Both `Ethernet` and `PPP link-layer` protocols have an MSS of 1,500 bytes.
+
+![enter image description here](https://lh3.googleusercontent.com/3SLOvX1IqRtlzDev-9CBuUHGh8EX_J4GKdJdVgkRAKXYXq2uUtslQOQAXTtlPhIzBUU6_r88kEBv)
+### 3.5.2 TCP segment structure
+![enter image description here](https://lh3.googleusercontent.com/ScyhFp0HhTR0BHu2IvcYYZWCs7cgzhimz6Nb5wID9Hw-1wUdTULb-nVvq0WSYJ6rXn65WYWLEBho)\
+&nbsp;
+#### *Data field*
+ - ***Large file***: such as an image as part of a Web page, is typically broken into chunks of  size MSS (except for the last chunk which will often be less than MSS).
+ - ***Interactive applications /remote login applications like Telnet***:often transmit data chunks that are smaller than the MSS. With Telnet, that data field in the TCP segment is often only `1 byte`.
+#### *Other fields*
+ - The *32-bit* **sequence number** field and the *32-bit* **acknowledgement number** field are used by the TCP sender and receiver in implementing a `reliable data transfer`.
+ - The *16-bit* **receive window** field is used for `flow control`. It is used to indicate the `number of bytes a receiver is willing to accept`.
+ - The *4-bit* **header length** field specifies the `length of the TCP header` in `32-bit words`. 
+    - The TCP header can be of `variable length` due to the TCP options field. If it is empty, the TCP header length is `20 bytes`.
+- The `optional` and `variable-length` **options** field is used when a sender and a receiver negotiate the maximum segment size or as a window scaling factor in for use in high-speed networks. 
+- The **flag field** contains *6 bits*.
+  1. ***ACK bit:*** is used that the value in the acknowledgement number is valid.
+  2. ***RST bit, SYN bit and FIN bit:*** are used for connection setup and teardown.
+  3. ***PSH bit:*** when set, this indicate that the receiver should pass the data to the upper layer immediately.
+  4. ***URG bit*** indicates that there is data in the segment that the sending-side upper-layer entity has marked as "urgent".
+   - The location of the last byte of this urgent data is indicated by the 16-bit **urgent data pointer field**.
+
+### 3.5.5 Flow Control
+> When the TCP connection receives bytes that are `correct` and in `sequence`, it places the data in the receive buffer.
+
+> The associated application process will read data from this buffer,  but not `necessarily` at the `instant` the data `arrives`.
+
+> If the application is relatively slow at reading the data, the sender can easily **overflow** the connection's receive buffer by sending too much data too quickly.
+ - TCP provides flow control by having the `sender` maintain a `variable` called **receive window**.
+- Because TCP is full-duplex, the sender at each side of the connection maintains a distinct receive window.
+ - Informally, the receive window is used to give the sender an idea of how much free buffer space is available at the receiver.\
+ &nbsp;
+  - Suppose that Host A is sending data to Host B:
+     - ***LastByteRead:*** the number of the last byte in the data stream read from the buffer by the application process in B.
+     - ***LastByteRcvd:*** the number of the last byte in the data stream has arrived from the network and has been placed in the receiver buffer at B.
+     - Because TCP is not allowed to overflow the allocated buffer, we must have 
+![enter image description here](https://lh3.googleusercontent.com/kcRnrU6RBxvtR_t2rLY9C2votl1n3AihKWxsqFulRe5SE1uOfKIkZA_hRDcksGLrppK1fn8iUMMG)
+ - The receive window, denoted by ***rwnd*** is set to be the amount of spare room in the buffer.
+ - Because the spare room changes with time, rwnd is dynamic.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/xRfcs1UUGrCUvcYjSwcn0-C1B1RGy9tlhprxOhAZrD6vfgaoOnvepvj8qDVHB3et8XpJ-_4RBhNt)\
+&nbsp;
+#### How recieve window variable is used for flow control
+ - Host B tells Host A how much spare room it has in the connection buffer by placing its current value of rwnd in the receive window field of every segment it sends to A.
+ - Host A in turn keeps track of two variables, **LastByteSent** and **LastByteAcked**.
+ - LastByteSent - LastByteAcked is the amount of unacknowledged data that is sent to the connection.
+ - By keeping the amount of unacknowledged data less than the value of **rwnd**, Host A is assured that it is not overflowing the receive buffer at Host B.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/cF43w3y-Y0TUoerfEZXg9xL5mUBse7JjouvKYjtrz1K-Q73SaMpVvmdPQg9ytXmcKpfiDkUdd1Iu)
+\
+&nbsp;
+  - Suppose that Host B's receive buffer becomes full so that rwnd = 0.
+  - Host B advertises rwnd = 0 to host A.
+  - As the application process at B empties the buffer, TCP doesn't send new segments with new rwnd values to Host A.
+  - Indeed, TCP sends a segment to Host A only if it has data to send or if it has acknowledgement to send.
+  - Host A is never informed that some space has opened up in Host B's receive buffer - Host A is blocked and can transmit no more data.
+  - The TCP specification requires Host A to continue to send segments with one data byte when the rwnd is equal to 0.
+  - These segments will be acknowledged by the receiver.
+  - Eventually, the buffer will be begin to empty and the acknowledgements will contain a non-zero rwnd value.
+
+## 3.7 TCP Congestion Control
+ - TCP must use `end-to-end` congestion control rather than `network-assisted` congestion control, since the IP layer provides no explicit feedback to the end systems regarding network congestion.
+ - The TCP congestion-control mechanism keeps track of an additional variable called **congestion window**. 
+ - The congestion window, denoted by ***cwnd***, imposes a `constraint` on the `rate` at which a `TCP sender` can `send traffic` into the network.
+ - Specifically, the amount of acknowledged data at a sender may not exceed the minimum of cwnd and rwnd:
+![enter image description here](https://lh3.googleusercontent.com/t4W5AP3jYpAzE1oX23cczqDrbMBpV64vCNwdCnCaAO3SqBiftOhDHSxeJ5bZCq0UPacDM-yN7YEK)\
+&nbsp;
+  - In order to focus on congestion control, let us assume that the `TCP receive buffer` is so `large` that the receive window constraint can be ignored.
+  - Consider a connection for which `loss` and `packet transmission delays` are negligible.\
+ &nbsp;
+  - At the beginning of every RTT, the constraint permits the sender to send ***cwnd*** bytes of data into the connectioon.
+  - At the end of the RTT, the sender receives acknowledgments for the data.
+  - Thus, the `sender's send rate` is roughly `cwnd/RTT bytes/sec`.
+
+#### Perceiving congestion in the network
+ - **Loss event:** at a TCP sender is the occurrence of either a `timeout` or the `receipt of four ACKs (one origin acknowledgement and three duplicate acknowledgements) triggered by the transmission of a lost segment`.
+ - When there is excessive congestion, then one or more buffers along the path `overflows`, causing a datagram (containing a TCP segment) to be dropped.\
+ &nbsp;
+ - If acknowledgements arrive at a `relatively slow rate `( if the end-to-end path has (1) *high delay* or contains a (2) *low-bandwidth link*), then the congestion window will be increased at a `relatively slow rate`.
+ - If acknowledgements arrive at a `relatively high rate`, then the congestion window will be `increased more quickly`.
+ - Because TCP uses `acknowledgments` to trigger (or clock) its increase in congestion window size, TCP is said to be ***self clocking***.
+
+#### Guidelines
+ - A **lost segment** implies congestion, and hence, the TCP sender's rate should be decreased.
+ - An **acknowledged segment** indicates that the network is delivering the sender's segment to the receiver, and hence, the sender's rate can be increased.
+ - **Bandwidth probing:**
+   
