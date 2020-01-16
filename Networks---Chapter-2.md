@@ -1,4 +1,4 @@
-# Networks - Chapter 2
+# Networks - Application Layer
 > At the core of network application development is writing programs that run on different end systems and communicate with each other over the network.
 
 > In the Web application there are two distinct programs that communicate with each other: the `browser program` running in the `user’s host` (desktop, laptop, tablet, smartphone, and so on); and the `Web server program` running in the `Web server host`.
@@ -228,3 +228,123 @@
  - The browser then appends a line to the special cookie file that it manages.
     - This line includes the `hostname` of the server and the `identification number` in the Set-cookie: header.
  - Each time she requests a Web page, her `browser consults her cookie file`, extracts her `identification number for this site`, and puts a cookie header line that includes the identification number in the HTTP request.
+
+# Application Layer
+## 7.1 DNS - The Domain Name System
+> Although `programs` theoretically could refer to `Web pages`, `mailboxes`, and `other resources` by using the network (e.g., IP address) of the computers on which they are stored, these addresses are `hard for people to people`.
+
+> Also, browsing a company's Web pages from *128.111.24.41* means that if the company moves the Web server to a different machine with a different IP address, everyone needs to be told the new IP address.
+
+  - The essence of DNS is the invention of `hierarchical`, `domain-based` **naming scheme** and a **`distributed database system for implementing this naming scheme`**.
+  - It is primarily used for `mapping host names to IP addresses` but can also be used for other purposes.
+  - DNS is defined in **RFC 1034**, **RFC 1035**, **RFC 2181**.
+  - An application program calls a `library procedure` called the **resolver**, passing it the name as a parameter.
+    - The resolver sends a `query` containing the name to a `local DNS sever`, which looks up the name and returns a `response` containing the IP address to the resolver, which then returns it to the caller.
+    - The query and response messages are sent as **UDP packets**. 
+
+### 7.1.1 The DNS Name Space
+![enter image description here](https://lh3.googleusercontent.com/JD9uBM2g7c_0porz4wgHtxOoueyHgo_ypTMfG6gUYiPc1J2p_qluSliJ4RDIZN_tjAeKJ3CCC14f)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/eiOtFzFeerb66Jdgn4sG6eWF_F8csjs1lrPP0FPqVUB1K8cO8JI7yo25G2nteuB-oohyNi5dpjP-)
+ - The top of the naming hierarchy is managed by an organization called **ICANN (Internet Corporation for Assigned Names and Numbers)**.
+   - Conceptually, the internet is divided into over 250 **top-level domains**.
+   - The top-level domains come in two flavors: **Generic** and **Countires**.
+   - **Generic:** include original domains from 1980s and domains introduced via applications to ICANN. Other generic top-levels domains will be added in the future.
+   - **Countries:** internationalized country domain names that use non-Latin alphabets were introduced in 2010.
+   - The top-level domains are run by **registrars** appointed by ICANN.
+- Each domain is partitioned into sub-domains, and these are further partitioned, and so on.
+- A leaf domain may contain a `single host`, or it may represent a company and contain `thousands of hosts`.
+- Domain names are **case-insensitive**.
+- Component names can be up to **63 characters long**, and full path names must not exceed **255 characters**.
+- There is no rule against registering under multiple top-level domains.
+
+### 7.1.2 Domain Resource Records
+ - Every domain, whether it is a single host or top-level domain, can have a `set` of **resource records** associated with it.
+ - For a single host, the most common resource records is just its **IP address**, but many other kinds of resource records also exist.
+ - A resource record is a `five tuple`. Although they are encoded in `binary` for `efficiency`, in most expositions resource records are presented in `ASCII text`.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/bZgImaGqWDAGJpChG6zdF8wuVcqHIJp8pLICACZjfDYE_sy2BeH2DovR5RLQRZmt9lG2JcNxKzJ6)\
+&nbsp;
+1. **Domain_name:** tells the domain to which this record applies.
+2. **Time_to_live:** gives an indication of how stable the record is.
+   - Information that is highly **`stable`** is assigned a large number 86400 (the number of seconds in a day) .
+   - Information that is highly **`volatile`** is assigned a small value, such as 60 (one minute).
+ 3. **Class:** for internet information, it is always ***IN***.
+    - For non internet information, other codes can be used, but in practice these are rarely used.
+3. **Type:** tells what kind of record this is.
+   - An **`SOA`** record provides the name of the primary source of information about the `name server's zone`, the `email address of its administrator`, a `unique serial number`, and various `flags and timeouts`.\
+   &nbsp;
+   - The most important record type is the **`A`** (Address record). It hold a `32-bit IPv4` address of an interface for some host.
+   - The corresponding **`AAAA`**(quad-A record) holds a `128-bit IPv6 address`.
+   - Every Internet host must have at least one IP address so that other machines can communicate with it.
+   - Some hosts have two or more network interfaces, in which case they will have two or more type *A* or *AAAA* resource records.
+   - Consequently, DNS can return multiple addresses for a single name.\
+   &nbsp;
+   - A common record type is the **`MX`** record. 
+   - It specifies the name of the host prepared to accept email for the specified domain.
+   - It is used because not every machine is prepared to accept mail.
+   - If someone wants to send mail to, for example, *bill@microsoft.com*, the sending host needs to find some mail server located at *microsoft.com* that is willing to except mail.\
+  &nbsp;
+   - Another important record is the **`NS`** record. 
+   - It specifies a **name server** for the domain or sub-domain.
+   - This is a host that has a copy of the database for a domain.\
+  &nbsp;
+   - **`CNAME`** records allow **aliases** to be created.
+   - For example, a person familiar with Internet naming in general and wanting to send a message to user *paul* in the computer science at M.I.T might guess that paul@cs.mit.edu will work.
+   - Actually, this address will not work, because the domain for M.I.T's computer science's department is csail.mit.edu.
+   - However, as a service for people who do not know this, M.I.T could create a *CNAME* entry to point people and programs in the right direction.\
+   &nbsp;
+    ![enter image description here](https://lh3.googleusercontent.com/U4RCvgOwMeopmOFt5-KUronL_c3dO1IQxCN_pyb0F6RZMsbjKsvLvs91ruD4aDxdKCihesxlsjoD)\
+ &nbsp;
+4. **VALUE:** this field can be a number, a domain name, or an ASCII string.
+    - The semantics depend on the record type.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/feApW2e6B5S0OPwnU_xQJxfI6OvUsbX3tibNJUwGIupxrIPbtPGPcaDV9Kac-qjtGGOupe9_S8it)
+
+### 7.1.3 Name Servers
+- In theory at least, a single name server could contain the entire DNS database and respond to all queries about it.
+   - In practice, this server would be so **overloaded** as to be useless.
+   - Furthermore, if it ever went down, the entire Internet would be **crippled**.\
+  &nbsp;
+   - To avoid the problems associated with having only a single source of information, the **`DNS name space`** is divided into **`nonoverlapping zones`**.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/zbzLCc-2muox-rOfqQUvdxeQJx-lmz9N4T7-8zLkSqigBThTRXxOHxKuIy7rHLjptUV5msh6KcM1)
+- Each zone is also associated with **`one or more name servers`**.
+- These are hosts that hold the database for the zone.
+- Normally, a zone will have **one primary name server**, which gets its information from a `file on its disk`.
+- And **one or more secondary name servers**, which get their information from the primary name server.
+- If the primary server is slow to respond, or is unavailable, the device is referred to one or more secondary name servers.
+- To improve `reliability`, some of the name servers can be located outside the zone.
+ - Each ISP- such as `university`, an `academic apartment`, an `employee's company`, or a `residential ISP`- has a local DNS name server.
+ - When a host connects to an ISP, the ISP provides the host with the IP address of one or more of its local DNS name servers.\
+&nbsp;
+-  The process of looking up a name and finding an address is called **name resolution**.
+- When a resolver has a query about a domain name, it passes the query to a local DNS name server.\
+&nbsp;
+ - If the domain being sought after falls under the jurisdiction of the local name server, such as *top.cs.vu.nl* falling under *cs.vu.nl*, it returns the **authoritative resource records**.
+ - Authoritative records are in contrast to **cached resource records**, which **may be out of date**.\
+&nbsp;
+> What happens when the domain is remote, such as when flits.cs.vu.nl wants to find the IP address of robot.cs.washington.edu at UW (University of Washington)?
+ -  In this case, and if there is `no cached information` about the domain `available locally`, the name server begins a `remote query`.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/s4-tOrTYMl61I4Z7hXEwppRMZLb7d8zYNWuaTq9Ry9RPfmDKUlPQLGk5OAFdmkPX-b_5mIEv6rVC)
+
+1. The next step is to start at the top of the name hierarchy by asking one of the **root DNS name servers**.
+   - To contact the root DNS name server, each name server must have information about one or more root name servers.
+   - This information is normally present in a `system configuration` that is loaded into the `DNS cache` when the `DNS server` is started.
+   - There are 13 root DNS servers, unimaginatively called *a.root-servers.net* through *m.root-servers.net*.
+   - Each root server could logically be a single computer. However, since the entire Internet depends on the root servers, they are powerful and heavily replicated computers.
+2. The root DNS name server must know the name server for the *edu* domain, in which cs.washington.edu is located. It returns it to the local DNS name server.
+3. The local DNS name server sends the entire query to the edu name server (a.edu-servers.net). That server returns the name server for UW.
+4. The local DNS name server then sends the query to the UW name server. If the domain name being sought was in the English department, the answer would be found, as the UW zone includes the English department.
+5. But the computer science department has chosen to run its own name server. The query returns the name address of the UW Computer science name server.
+
+##### Recursive Query
+ - When the host flits.cs.vu.nl sends its query to the local name server, that name server handles the resolution on behalf of flits until its has the desired answer to return. 
+ - It **does not return partial answers**.
+ - They might be helpful but they are not what the query was seeking.
+
+##### Iterative Query 
+ - On the other hands, the root name server (and each subsequent name address) does not recursively continue the query for the local name address.
+ - It just returns a partial answer and moves on to the next query.
+ - The local name server is responsible for continuing the resolution by issuing further queries.
