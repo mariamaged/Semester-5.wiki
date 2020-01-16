@@ -1,21 +1,23 @@
 # Networks - Application Layer
 > At the core of network application development is writing programs that run on different end systems and communicate with each other over the network.
 
-> In the Web application there are two distinct programs that communicate with each other: the `browser program` running in the `user’s host` (desktop, laptop, tablet, smartphone, and so on); and the `Web server program` running in the `Web server host`.
+> In the Web application there are two distinct programs that communicate with each other: 
+> 1. The `browser program` running in the `user’s host` (desktop, laptop, tablet, smartphone, and so on).
+> 2. The `Web server program` running in the `Web server host`.
 
 ## 2.1.1 Network Application Architectures
  - The **application architecture** is designed by the `application developer` and dictates how the application is `structured over the various end systems`.
 
 #### Client-server Architecture
 ![enter image description here](https://lh3.googleusercontent.com/C9V8LnFjOb-arLjrXwc18LjIsW-f2Js24V56UZ9kvblA8FWuA6_uYxKNh-blf1G-LbDjwsmySs5I)
-1. There is an `always-on` `host`, called the `server`, which `services requests` from many `other hosts`, called `clients`.
-2. The server has a fixed, well-known address, called an IP address.
+1. There is an `always-on` `host`, called the `server`, which `services requests` from many `other` `hosts`, called `clients`.
+2. The server has a fixed, well-known address, called a static IP address.
 
 #### P2P architecture
 
 ![enter image description here](https://lh3.googleusercontent.com/fs-JKqim7JRINZiLwlKr7bz1R8JwdviNP284O-gpf80EO1smUoaoYRTX1z61DUVjRsnbLxPMhxmk)\
 &nbsp;
- - The application exploits direct communication between pairs of `intermittently connected hosts`, called `peers`.
+ - The application exploits `direct communication` between pairs of `intermittently connected hosts`, called `peers`.
  - These applications include:
      - `File sharing (e.g., BitTorrent)`.
      - `Peer-assisted download acceleration (e.g., Xunlei)`.
@@ -118,20 +120,30 @@
 
 ## 2.2 The Web and HTTP
 ### 2.2.1 Overview of HTTP
+ - Defined in RFC 2616.
  - HTTP is implemented in two programs: a client program and a server program.
- - The client program and server program, executing on different end systems, talk to each other by exchanging HTTP messages.
+ - The client program and server program, executing on different end systems, talk to each other by `exchanging HTTP messages`.\
+&nbsp;
+- HTTP uses **`TCP`** as its underlying transport layer protocol.
+-  It is important to note that the server sends requested files to clients without storing any state information about the client.
+- Because an HTTP server maintains no information about the clients, HTTP is said to be a **stateless protocol**.\
+&nbsp;
  - **WEB TERMINOLOGY** -->
      - A *`Web page`* (also called a `document`) consists of `objects`.
-     - An *`object`* is simply a `file`—such as an `HTML file`, a `JPEG image`, a `Java applet`, or a `video clip`—that is `addressable by a single URL`.
+     - An *object* is simply a `file`—such as an `HTML file`, a `JPEG image`, a `Java applet`, or a `video clip`—that is `addressable by a single URL`.
      - Most Web pages consist of a **base HTML file** and several referenced objects.
      - Each URL has two components: the `hostname` of the server that houses the object and the `object’s path name`.
-5. **Web Browser program** such as `Internet Explorer` and `Mozilla Firefox` implement the client side of HTTP.
-     6. **Web Server program** such as `Apache` and `Microsoft Internet Information Center` implement the server side of HTTP.
-- HTTP uses TCP as its underlying transport layer protocol.
--  It is important to note that the server sends requested files to clients without storing any state information about the client.
-- Because an HTTP server maintains no information about the clients, HTTP is said to be a **stateless protocol**.
+1. **Web Browser program** such as `Internet Explorer` and `Mozilla Firefox` implement the client side of HTTP.
+2. **Web Server program** such as `Apache` and `Microsoft Internet Information Center` implement the server side of HTTP.
+3. **A media player program** could use HTTP to talk to a server and request album information.
+4. **An Antivirus Software** could use HTTP to download the latest updates.
+5. Developers could use HTTP to fetch project files.
 
 ### 2.2.2 Non-Persistent and Persistent Connections
+> The usual way for a browser to contact a server is to establish a TCP connection to `port 80` on the `server's machine`.
+ - The value of using TCP is neither borrowers nor servers have to worry about how to handle `long messages`, `reliability`, or `congestion control`. All of these are handles by the TCP implementation.\
+ &nbsp;
+  - Early in the web, with **HTTP 1.0**, after the connection was established a single request was sent over and a single response was sent back. Then the TCP connection was released.
 #### HTTP with Non-Persistent Connections
  - Let’s suppose the page consists of a base HTML file and 10 JPEG images, and that all 11 of these objects reside on the same server.
    1. The HTTP client process `initiates a TCP connection` to the server www.someSchool.edu on `port number 80`, which is the `default port number for HTTP`.
@@ -149,10 +161,17 @@
  - The total response time is `two RTTs plus the transmission time` at the server of the HTML file.
 
 ### HTTP with Persistent Connections
+> In HTTP 1.1.
  - Non-persistent connections have some shortcomings: 
      - A brand-new connection must be established and maintained for each requested object.
      - For each of these connections, `TCP buffers must be allocated` and `TCP variables` must be `kept in both the client and server`.
      - This can place a significant burden on the Web server, which may be serving requests from hundreds of different clients simultaneously.
+ - With persistent connections, it is possible to establish a TCP connection, send a request and get a response, and then send additional requests and get additional responses.
+   - The relative overhead due to TCP is reduced by request.
+ - This strategy is also called **connection reuse**.
+ - It is also possible to pipeline requests, that is, send request 2 before the response to request 1 has arrived.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/eQpo9CR4Nhap5RiXnqXioetQtCTCgDBPAy-Z2dNnQry8g7JQP6L5dkKUOlSlms_A_I9PO46vMcW-)
 
 ## 2.2.3 HTTP Message Format
 ### HTTP Request Message
@@ -318,10 +337,10 @@
  - Each ISP- such as `university`, an `academic apartment`, an `employee's company`, or a `residential ISP`- has a local DNS name server.
  - When a host connects to an ISP, the ISP provides the host with the IP address of one or more of its local DNS name servers.\
 &nbsp;
--  The process of looking up a name and finding an address is called **name resolution**.
-- When a resolver has a query about a domain name, it passes the query to a local DNS name server.\
+-  **Name resolution:** the process of `looking up a name` and `finding an address`.
+- When a resolver has a query about a domain name, it passes the query to a `local DNS name server`.\
 &nbsp;
- - If the domain being sought after falls under the jurisdiction of the local name server, such as *top.cs.vu.nl* falling under *cs.vu.nl*, it returns the **authoritative resource records**.
+ - If the domain being sought after falls under the jurisdiction of the local DNS name server, such as *top.cs.vu.nl* falling under *cs.vu.nl*, it returns the **authoritative resource records**.
  - Authoritative records are in contrast to **cached resource records**, which **may be out of date**.\
 &nbsp;
 > What happens when the domain is remote, such as when flits.cs.vu.nl wants to find the IP address of robot.cs.washington.edu at UW (University of Washington)?
@@ -348,3 +367,11 @@
  - On the other hands, the root name server (and each subsequent name address) does not recursively continue the query for the local name address.
  - It just returns a partial answer and moves on to the next query.
  - The local name server is responsible for continuing the resolution by issuing further queries.
+
+##### DNS Caching
+ - DNS extensively exploits DNS caching in order to:
+    - Improve the delay performance.
+    - Reduce the number of DNS messages ricocheting around the Internet.
+ - In a query chain, when a DNS server receives a DNS reply (containing, for example, a mapping from a host name to an IP address), it can **cache the mapping in its local memory**.
+ - If a hostname/ IP address pair is cached in a DNS server and another query arrives to the DNS server for the `same hostname`, the DNS sever can provide the desired IP address, even if it is not authoritative for the hostname. 
+ - Because mappings between hostnames and IP addresses are **by no permanent**, DNS servers discard cached information after a `period of time`.
