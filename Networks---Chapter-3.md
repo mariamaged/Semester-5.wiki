@@ -1,46 +1,80 @@
 # Networks - Chapter 3
 ## 3.1
+> A transport layer protocol provides for **logical communication** between application processes running on different hosts.
+
+> By *logical communication*, we mean that from an application's perspective, it is as if the hosts running the processes were **directly connected**; in reality, the hosts may be on opposite sides of the planet, connected via numerous routers and a wide range of link types.
+
+> Application processes use the logical communication provided by the transport layer to send messages to each other, `free from the worry of the details` of the `physical infrastructure used to carry these messages`.
  - Transport layer protocols are implemented in the `end systems` but `not in network routers`.
  - On the `sending side`, the transport layer converts the application layer `messages` it receives from an a `sending application process` into transport layer `segments`.
- - This is done by breaking the application messages into smaller chunks and adding a **transport layer header** to each chunk.
+ - This is done by `breaking` the application messages into `smaller chunks` and adding a **transport layer header** to each chunk.\
+ &nbsp;
  - The transport layer then passes the segment to the network layer at the sending end system, where the segment is encapsulated within a network-layer packet called a `datagram` and sent to the destination.
  - Network routers only act on the network layer fields of the datagram.
  - On the `receiving side`, the network layer extracts the transport-layer segment from the datagram and passes the segment up to the transport layer.
  - The transport layer then processes the received segment, making the data in the segment available to the receiving application.
-
-### 3.1.2 Overview of the Transport Layer in the internet
+### 3.1.1 Relationship Between Transport and Network Layers
+![enter image description here](https://lh3.googleusercontent.com/K7GlY9GmchQBff2MfRLjD9W5vQ1R0GRMp7GzwO_RIQbQ1_P7u-WihqbA1V716oVD19DzuKt12ASI)
+ - Whereas a transport-layer protocol provides **`logical communication`** between *processes* running on different hosts, a network-layer protocol provides **`logical communication`** between *hosts*.
+### 3.1.2 Overview of the Transport Layer in The internet
  - The internet's network layer protocol name is **IP - Internet Protocol**.
- - The IP service model is **best-effort delivery service**.
+ - The IP service model is **best-effort delivery service/ unreliable service**.
  - This mean that IP makes the best effort to deliver segments between communicating hosts, but it offers no *guarantees*.
-1. In particular, it doesn't guarantee **orderly** delivery of segments.
-2. It doesn't guarantee the **integrity** of the data in the segments.
- - For these reasons, IP is said to be **unreliable service**.
+1. It does not guarantee **segment delivery**.
+2. It doesn't guarantee **orderly** delivery of segments.
+3. It doesn't guarantee the **integrity** of the data in the segments.
+
 
 #### Transport Layer Protocols Services
  - Extending host-to-host delivery to process-to-process delivery in what is called `multiplexing` and `demultiplexing`.
  - Intregity checks by including `error-detection fields` in their segment's headers.
  
 ### 3.1.3 Multiplexing and Demultiplexing
+ - A process can have `one or more` **sockets**, doors through which data passes from the network to the process and through which data passes from the process to the network.
  - The transport layer in the receiving host does not actually deliver data to  a `process`, but instead to an `intermediary socket`. 
  - Because at any given time there can be more than one socket in the receiving host, each socket has a `unique identifier`.
  - The format of the identifier depends on whether the socket is UDP or a TCP socket.\
 &nbsp;
  - **Demultiplexing:** the process of delivering the data in a transport layer segment to the correct socket.
- - **Multiplexing:** the process of gathering chunks at the source host from different sockets, encapsulating each data chunk with header information (that will be later used in demultiplexing) to create a segment and passing the segment to the network layer.
+ - **Multiplexing:** the process of gathering chunks at the source host from different sockets, encapsulating each data chunk with header information (that will be later used in demultiplexing) to create a segment and passing the segment to the network layer.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/GZ8vTABGp9-KwAARbp3DR8V3v55rJKfErNYM-HzI9INGXAqY8herMFOZHLJUirLYGLiHeFlol6MG)
+ 
  
  #### Segment Special Fields
  ![enter image description here](https://lh3.googleusercontent.com/ChFDE5_Tf9ADimocxzyqt68q9laUpjaPAq3sErbmezYwLUzU0hthj-7N0st97lzTR6WVlCWMVD3x)\
  &nbsp;
- ![enter image description here](https://lh3.googleusercontent.com/9f-cSt-c0PIF4vQsEjzApNsHKMGq5kGOG19QWLP4e135ujBiyUGvOUJyEGpILFEbth8Vvn0Jd2Oo)
   - **Source Port Number Field/ Destination Port Number Field:**
-   
+      - Port numbers are used to identify processes.
       - Each port number has is a `16-bit number`, ranging from `0 to 65535`.
-      - The port numbers ranging from `0 to 1023` are called `well-known port numbers` and are `restricted`, which means that they are reserved for use by well known application protocols such as HTTP (which uses port number `80`) and FTP (which uses port number `21`).
-      - It is important to note that a UDP socket is fully identified by a `two-tuple` consisting of a `IP destination address` and a `destination port number`.
-      - The purpose of the source port number is that it serves a "return address" - When B wants to send a segment back to A.
-      - It is important to note that a TCP socket is fully identified by a `four-tuple` consisting of `IP destination address` , `destination port number`, `IP source address` and `source port number`.
-      - This means that addresses and/or source port numbers will be directed to two different sockets.
-
+      - The port numbers ranging from `0 to 1023` are called **well-known port numbers** and are `restricted`, which means that they are reserved for use by well known application protocols such as `HTTP` (which uses port number `80`) and `FTP` (which uses port number `21`).
+ - **Connectionless Multiplexing and Demultiplexing:**\
+ &nbsp;
+![enter image description here](https://lh3.googleusercontent.com/hCJlL33LXQ9k1kdbMKhhzOy4u9Ey_yqWaKzo42f10KUGkdugHRZ0ChfuT24TthF_m_5Derg97RVG)\
+&nbsp;
+- When an UDP socket is created in this manner, the transport layer automatically assigns a port number to the socket.
+- In particular, the transport layer assigns a port number in the range **`1024 to 65535 `** that is **currently not being used** by any other **UDP socket**.
+- If the application developer writing the code were implementing the server side of the **"well-known protocol"**, then the developer would have to assign corresponding well-known port number.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/QRhaVT6YFr6D0F0MrhkKA1K2YSuE0LOpbcGtjTSpK1DKgINKfIlqFUQuIhiwN-ZDZg6kap4jWar6)\
+&nbsp;
+ - Typically, the client side of the application lets the transport layer automatically (and transparently) assign the port number.
+ - It is important to note that a UDP socket is fully identified by a `two-tuple` consisting of a `destination IP address` and a `destination port number`.
+ - As a consequence, if two UDP segments have different source IP addresses and/or source port numbers, but have the **same destination IP address and destination port number**, then the two segments will be directed to the same destination process via the same destination socket.
+- The source port number serves as part of a **"return address"**- when B wants to send a segment back to A, the destination port in the B-to-A will take its value from the source port value of the A-to-B segment.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/sCEjD2lwsfZA5DryxMFgoJ2QAEdJy_DIN7k45tg4aEJp_y46AFdwR_Hdp9Aaq3UdQ6SQ27hS4mbo)
+ - **Connection-oriented Multiplexing and Demultiplexing:**
+- It is important to note that a TCP socket is fully identified by a `four-tuple` consisting of `IP destination address` , `destination port number`, `IP source address` and `source port number`.
+ - Two arriving TCP segments with different source IP addresses or source port numbers will (with the exception of a TCP segment carrying the original connection-establishment request) be directed to two different sockets.\
+ &nbsp;
+  - The TCP server application has a **"welcoming socket"**, that waits for a connection establishment requests from TCP clients on **port number 12000**.
+  - The TCP client creates a socket and sends a connection establishment request segment.
+  - When the host operating system of the computer running the server process receives the incoming connection-request segment with destination port number 12000, it **locates the server process** that is waiting to accept a connection on port number 12000.
+  - The server process then creates a new socket that note the four values previously mentioned.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/M3R70XXrII6sVVk8FN2jL52dUom-b6euD8X6BIaq90C36lJ3KhGCowuE8qebNaYlLe8B3W5ctQ9P)
+## 3.4 Principles of Reliable Data Transfer
 ## 3.5 Connection-Oriented Transport: TCP
 ### 3.5.1 The TCP Connection
  - TCP is said to be **connection-oriented** because before one application can begin to send data to another, they must send some `preliminary segments` to each other to establish the `parameters` of the `ensuing data transfer`.
