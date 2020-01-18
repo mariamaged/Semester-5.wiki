@@ -5,7 +5,7 @@
 > 1. The `browser program` running in the `user’s host` (desktop, laptop, tablet, smartphone, and so on).
 > 2. The `Web server program` running in the `Web server host`.
 
-## 2.1.1 Network Application Architectures
+## Network Application Architectures
  - The **application architecture** is designed by the `application developer` and dictates how the application is `structured over the various end systems`.
 
 #### Client-server Architecture
@@ -45,7 +45,7 @@
 3. **Incentives**
  - The success of future P2P applications also depends on convincing users to volunteer bandwidth, storage, and computation resources to the applications, which is the challenge of incentive design.
 
-## 2.1.2 Processes Communicating
+## Processes Communicating
  - A process can be thought of as a program that is running within an end system.
  - When processes are running on the same end system, they can communicate with each other with `interprocess communication`, using `rules` that are governed by the `end system’s operating system`.
  - We are interested in how processes running on different hosts (with potentially different operating systems) communicate.
@@ -65,7 +65,7 @@
    1. The choice of transport protocol.
    2. The ability to fix a few transport-layer parameters such as maximum buffer and maximum segment sizes (to be covered in Chapter 3).
 
-## 2.1.3 Transport Services Available to Applications
+## Transport Services Available to Applications
 
 ### Reliable Data Transfer
  - Packets can get lost within a computer network. For example, a packet can `overflow a buffer in a router`, or can be `discarded by a host or router after having some of its bits corrupted`.
@@ -88,7 +88,7 @@
  - Such a service would provide `confidentiality` between the two processes, even if the `data is somehow observed` between sending and receiving processes.
  - Additional security services include: `data integrity` and `end-point authentication`.
 
-## 2.1.4 Transport Services Provided by the Internet
+## Transport Services Provided by the Internet
 ![enter image description here](https://lh3.googleusercontent.com/q83ikRjbuCEEu7rttzuhJTV5SpbTm9IxK5U_ZdoiRQX43nhgsVJ3DOx0-OF43_GzcjL4uPtx3_Ii)
 \
 &nbsp;
@@ -109,7 +109,7 @@
  - ***Reliable data transfer service***.
  - ***Congestion-control mechanism*** --> the TCP congestion-control mechanism throttles a sending process (client or server) when the network is congested between sender and receiver.
 
-## 2.1.5 Application-Layer Protocols
+## Application-Layer Protocols
  - In particular, an application-layer protocol defines:
    - The `types` of messages exchanged, for example, `request messages` and `response messages`.
    - The `syntax` of the `various message types`, such as the fields in the message and how the fields are delineated.
@@ -118,33 +118,41 @@
  - ***public domain*** --> application-layer protocols that are specified in RFCs; for example, the Web’s application-layer protocol, HTTP (the HyperText Transfer Protocol).
  - ***propriety*** --> For example, Skype uses proprietary application-layer protocols.
 
-## 2.2 The Web and HTTP
+## The Web and HTTP (HyperText Transfer Protocol)
 ### 2.2.1 Overview of HTTP
  - Defined in RFC 2616.
  - HTTP is implemented in two programs: a client program and a server program.
- - The client program and server program, executing on different end systems, talk to each other by `exchanging HTTP messages`.\
+ - The client program and server program, executing on two different end systems, talk to each other by `exchanging HTTP messages`.\
 &nbsp;
 - HTTP uses **`TCP`** as its underlying transport layer protocol.
--  It is important to note that the server sends requested files to clients without storing any state information about the client.
-- Because an HTTP server maintains no information about the clients, HTTP is said to be a **stateless protocol**.\
+-  It is important to note that the server sends requested files to clients `without storing any state information` about the `client`.
+- Because a HTTP server maintains no information about the clients, HTTP is said to be a **stateless protocol**.\
 &nbsp;
  - **WEB TERMINOLOGY** -->
      - A *`Web page`* (also called a `document`) consists of `objects`.
      - An *object* is simply a `file`—such as an `HTML file`, a `JPEG image`, a `Java applet`, or a `video clip`—that is `addressable by a single URL`.
      - Most Web pages consist of a **base HTML file** and several referenced objects.
      - Each URL has two components: the `hostname` of the server that houses the object and the `object’s path name`.
-1. **Web Browser program** such as `Internet Explorer` and `Mozilla Firefox` implement the client side of HTTP.
-2. **Web Server program** such as `Apache` and `Microsoft Internet Information Center` implement the server side of HTTP.
-3. **A media player program** could use HTTP to talk to a server and request album information.
-4. **An Antivirus Software** could use HTTP to download the latest updates.
-5. Developers could use HTTP to fetch project files.
+   1. **Web Browser program** such as `Internet Explorer` and `Mozilla Firefox` implement the client side of HTTP.
+   2. **Web Server program** such as `Apache` and `Microsoft Internet Information Center` implement the server side of HTTP.\
+&nbsp;
+>  - HTTP is becoming more like a transport protocol that provides a way for processes to communicate content across the boundaries of different networks.
+>  - These processes do not have to be a Web browser and Web server.
+1. **A media player program** could use HTTP to talk to a server and request album information.
+2. **An Antivirus Software** could use HTTP to download the latest updates.
+3. Developers could use HTTP to fetch project files.
+4. `Consumer electronics products` like **digital photo frames** often use an **embedded HTTP server** as an interface to the outside world.
+5. Machine-to-machine communication increasingly runs over HTTP.
 
-### 2.2.2 Non-Persistent and Persistent Connections
-> The usual way for a browser to contact a server is to establish a TCP connection to `port 80` on the `server's machine`.
- - The value of using TCP is neither borrowers nor servers have to worry about how to handle `long messages`, `reliability`, or `congestion control`. All of these are handles by the TCP implementation.\
+
+### 2.2.2 Connections
+> The usual way for a browser to contact a server is to establish a `TCP connection` to `port 80` on the `server's machine`.
+ - The value of using TCP is neither `borrowers nor servers` have to worry about how to handle `long messages`, `reliability`, or `congestion control`. All of these are handled by the `TCP implementation`.\
  &nbsp;
-  - Early in the web, with **HTTP 1.0**, after the connection was established a single request was sent over and a single response was sent back. Then the TCP connection was released.
-#### HTTP with Non-Persistent Connections
+![enter image description here](https://lh3.googleusercontent.com/eQpo9CR4Nhap5RiXnqXioetQtCTCgDBPAy-Z2dNnQry8g7JQP6L5dkKUOlSlms_A_I9PO46vMcW-)
+#### HTTP with Non-Persistent/Sequential Connections
+> Early in the web, with **HTTP 1.0**.
+- After the connection was established a single request was sent over and a single response was sent back. Then the TCP connection was released.
  - Let’s suppose the page consists of a base HTML file and 10 JPEG images, and that all 11 of these objects reside on the same server.
    1. The HTTP client process `initiates a TCP connection` to the server www.someSchool.edu on `port number 80`, which is the `default port number for HTTP`.
    2. The HTTP client sends an `HTTP request message` to the server `via its socket`. The request message includes the `path name /someDepartment/home.index`. 
@@ -152,28 +160,41 @@
    4. The HTTP server process tells TCP to close the TCP connection. (But TCP doesn’t actually terminate the connection until it knows for sure that the client has received the response message intact.)
    5. The HTTP client `receives the response message`. The `TCP connection terminates`. The message indicates that the encapsulated object is an HTML file. The client extracts the file from the response message, examines the HTML file, and finds references to the 10 JPEG objects.
    6. The first four steps are then repeated for each of the referenced JPEG objects.
-   7. Users can configure modern browsers to control the degree of parallelism. In their default modes, most browsers open 5 to 10 parallel TCP connections, and each of these connections handles one request-response transaction.
 
 ![enter image description here](https://lh3.googleusercontent.com/rj0rmOrxg024w33AfAiDqkysPTT6Qj229p5J58Lq8Piwd96WKQMPDKiGRzUUIAKtpH9hIaSSYhGK)\
 &nbsp;
  - **Round-trip time (RTT)** --> the `time` it takes for a `small packet` to travel `from client to server` and then `back to the client`.
  - The RTT includes `packet-propagation delays`, `packet queuing delays` in intermediate routers and switches, and `packet-processing delays`.
  - The total response time is `two RTTs plus the transmission time` at the server of the HTML file.
-
-### HTTP with Persistent Connections
+#### HTTP with Non-Persistenet/ Parallel Connections
+- The parallel connection was widely used by browsers before persistent connections.
+- It has the disadvantage of sequential connections-extra overhead-but **`much better performance`**.
+- This is because setting up and ramping up the connections in parallel hides some of the latency.
+- However, running many TCP connections in parallel to the same sever is discouraged, because TCP performs congestion control for each connection **independently**.
+   - As a consequence, the connections compete against each other, causing added packet loss, and in aggregate are more aggressive users of the network than a single connection.
+#### HTTP with Persistent/Non-Pipelined Connections
 > In HTTP 1.1.
  - Non-persistent connections have some shortcomings: 
-     - A brand-new connection must be established and maintained for each requested object.
+     - A brand-new TCP connection must be established and maintained for each requested object.
      - For each of these connections, `TCP buffers must be allocated` and `TCP variables` must be `kept in both the client and server`.
      - This can place a significant burden on the Web server, which may be serving requests from hundreds of different clients simultaneously.
  - With persistent connections, it is possible to establish a TCP connection, send a request and get a response, and then send additional requests and get additional responses.
    - The relative overhead due to TCP is reduced by request.
  - This strategy is also called **connection reuse**.
- - It is also possible to pipeline requests, that is, send request 2 before the response to request 1 has arrived.\
+ - The transfer of the same object proceeds more quickly.
+    - It is because of the TCP congestion control.
+    - At the start of the connection, TCP uses the `slow-start procedure` to `increase the throughput` until it learns the `behaviour of the network path`.\
  &nbsp;
- ![enter image description here](https://lh3.googleusercontent.com/eQpo9CR4Nhap5RiXnqXioetQtCTCgDBPAy-Z2dNnQry8g7JQP6L5dkKUOlSlms_A_I9PO46vMcW-)
+> A new issue that persistent connections raise is **when to close the connection**.
+  - There is no guarantee that the client will make another request of the server any time soon.
+    - In practice, clients and servers usually keep persistent connections open until they have been idle for a short time (60 seconds). 
+    - Or they have a large number of open connections and need to close some.
+#### HTTP with Persistent/Pipelined Connections
+ - It is also possible to pipeline requests, that is, send request 2 before the response to request 1 has arrived.
+ - Specifically, the second and third requests are sent in rapid succession as soon as **`enough of the main page has ben retrieved`** to identify the images that must be fetched.
+ - This method cuts down the time that the sever is idle, so it **further improves performance**.
 
-## 2.2.3 HTTP Message Format
+## HTTP Message Format
 ### HTTP Request Message
 ![enter image description here](https://lh3.googleusercontent.com/pBmH__FcExWidyjH3dtXgbTVd_B1HQFikvhE-AqLtf_4cAJXJ5T8M92sUTzlNfwwL7PJDykeGUCM)
 ![enter image description here](https://lh3.googleusercontent.com/zEN0tEZ-vFQX83WAWoOGIlw_6LZ5gZHTg-0fct7mz0-xFhNtGnU_F_dOT-i7gFkT9oMutysuenlB)\
@@ -234,7 +255,7 @@
 | 404 | Not Found | The requested document does not exist on this server. |
 | 505 | HTTP Version Not Supported | The requested HTTP protocol version is not supported by the server |
 
-### 2.2.4 User-Server Interaction: Cookies
+## User-Server Interaction: Cookies
 ![enter image description here](https://lh3.googleusercontent.com/DQMqXE6N1pTeYiZfa9mSKTZQ_EWcxjS2hq2MOEDpUyn4OV4PmKRjHhQHqxxJgHFv-gDOLj3_wVr1)
  - Cookies, defined in  allow sites to keep track of users.
  - Cookie technology has four components:
@@ -248,8 +269,62 @@
     - This line includes the `hostname` of the server and the `identification number` in the Set-cookie: header.
  - Each time she requests a Web page, her `browser consults her cookie file`, extracts her `identification number for this site`, and puts a cookie header line that includes the identification number in the HTTP request.
 
-# Application Layer
-## 7.1 DNS - The Domain Name System
+## Web Caching 
+![enter image description here](https://lh3.googleusercontent.com/WiNFwx-Qg7K1GpLV3q3QgD783dbquX28WeBP1DPcde8IlcJ1rq0xHr5gbxMglkhqi1U7ddjjQPBV)
+> - People often return to Web pages that they have viewed before, and related Web pages often have the same embedded resources.
+> - Some examples are the images that are used for navigation across the site, as well as common style sheets and scripts.
+> -  It would be wasteful to fetch all of these resources for these pages each time they are displayed because the browser already has a copy.
+ - **Web cache/proxy server:** is a network entity that satisfies HTTP requests on behalf of the original Web server.
+ - The web cache has its own **`disk storage`** and keeps **`copies of recently requested objected in its storage`**.
+ - A web browser can be configured so that all of the user's HTTP requests are first directed to the Web cache.
+
+1. The browser establishes a TCP connection to the Web cache and sends an HTTP request for the object to the Web cache.
+2. The Web cache checks to see if it has a copy of the object stored locally. If it does, the Web cache returns the object within a HTTP response message to the client browser.
+3. If the Web cache does not have the object, the Web cache opens a TCP connection to the original server. The Web cache then sends an HTTP request message for the object into the cache-to-server TCP connection. After receiving this request, the original server then sends the object within an HTTP response to the Web cache.
+4. When the Web cache receives the object, it stores a copy in its local storage and sends a copy, within an HTTP response message, to the client browser (over the existing TCP connection between the client browser and the Web cache).
+
+ - Typically a Web cache is purchased and installed by an ISP.
+   - For example, a university may might install cache on its campus network and configure all of the campus browsers to point to the cache.
+   - A major residential ISP might install one one or more caches in its network and preconfigure its shipped browsers to point to the installed caches.
+#### Advantages
+- Web caching has seen deployment in the internet for two reasons.
+   1. A Web cache can **`substantially reduce the response time`** for a client request, particularly if the bottleneck bandwidth between the client and the original server is much less than the bottleneck bandwidth between the client and the cache.
+   2. Web caches can **`substantially reduce traffic on an institution's access link to the internet`**. By reducing traffic, the institution does not have to upgrade bandwidth as quickly, thereby reducing costs.
+#### Examples
+![enter image description here](https://lh3.googleusercontent.com/cc_DID7EXD_VaxO6y9x0ghaN23GYPdCzT5_JrM_DxNMBv37JsRgXGz1Ib0cUFCCKM4cRu6YBkm5o)
+1. The figure shows two networks- the `institutional network` and the rest of the `public network`.
+2. The institutional network is a high speed `LAN`.
+3. A router in the institutional network and a router in the internet are connected by a `15 Mbps link`.
+4. The original servers are connected to the internet but are located all over the globe.
+5. Suppose that the average `object size` is `1 Mbits` and that the average `request rate` is `15 requests per second`.
+6. Suppose that the HTTP request messages are `negligibly small` and thus create no traffic in the networks or in the access link.
+7. Suppose that the amount of time its takes from when the router on the Internet side of the access link forwards an HTTP request message (tyoically within a datagram) until it receives the response (typically within many datagrams) is two seconds on average. Informally, we refer to this last delay as the **"Internet delay"**.
+8. The **total response time**- this, the time from the browser's request of an object until its receipt of the object-is the sum of the **LAN delay**, the **access delay**, and the **Internet's delay**.
+9. **`The traffic intensity on the LAN`**: (15 requests/sec) . (1 Mbits/request)/ 100 Mbps = 0.15
+10. **`The traffic intensity on the access link`**: (15 requests/sec) . (1 Mbits/request)/ 15 Mbps = 1. 
+11. A traffic intensity of 0.15 on the LAN typically results in, at most, `tens of milliseconds of delay`.
+12. A traffic intensity of 1 on the access link results in a delay that is very large and grows without bound.
+13. Thus, the average response time to satisfy requests is going to be on the `order of minutes`, if not more, which is unacceptable for the institution's users.
+
+#### First Solution
+- lncrease the access rate from 15 Mbps to, say, 100 Mbps.
+- This will lower the traffic intensity on the access link to 0.15, which translates to negligible delays between the two routers.
+- In this case, the total response time will be roughly two seconds, that is, the internet delay. 
+- But this solution also means that the institution must upgrade its access link to 100 Mbps, a **`costly proposition`**.
+
+#### Second Solution
+![enter image description here](https://lh3.googleusercontent.com/L0R7ghD6kOW-60SdRDod35iqGi_8WxujokiEuqEOQuz_OCtyxkB5U0zSiP780w5ZRC4p64cl0pE3)
+- Now consider the alternative solution of not upgrading the access link but instead installing a Web cache in the institutional network.
+- **Hit rates**-the fraction of requests that are satisfied by cache-typically range from `0.2` to `0.7` in practice. 
+- Let's suppose that the cache provides a hit rate of `0.4` for this institution.
+- Because the clients and the cache are connected by the same high-speed LAN, 40 percent of the requests will be satisfied **almost immediately**, say within, 10 milliseconds.
+- Nevertheless, the remaining 60 percent of the requests still need to be satisfied by the origin severs.
+- But with only 60 percent of the requested objects passing the access link, the traffic intensity on the access link is reduced from 1.0 to 0.6.
+- Typically, a traffic intensity less than 0.8 corresponds to small delay, say, tens of milliseconds, on a 15 Mbps.
+- Given these considerations, average delay therefore is\
+0.4 . (0.01 seconds) + 0.6 (2.01 seconds) = (approximately) 1.2 seconds.
+Thus, this second solution provides an even lower response time than the first solution, and its doesn't require the institution to upgrade its link to the internet.
+## The Domain Name System
 > Although `programs` theoretically could refer to `Web pages`, `mailboxes`, and `other resources` by using the network (e.g., IP address) of the computers on which they are stored, these addresses are `hard for people to people`.
 
 > Also, browsing a company's Web pages from *128.111.24.41* means that if the company moves the Web server to a different machine with a different IP address, everyone needs to be told the new IP address.
