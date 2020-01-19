@@ -74,11 +74,12 @@
   - The server process then creates a new socket that note the four values previously mentioned.\
  &nbsp;
  ![enter image description here](https://lh3.googleusercontent.com/M3R70XXrII6sVVk8FN2jL52dUom-b6euD8X6BIaq90C36lJ3KhGCowuE8qebNaYlLe8B3W5ctQ9P)
-## 3.4 Principles of Reliable Data Transfer
+
 ## 3.5 Connection-Oriented Transport: TCP
+> Defined in **RFC 793**, **RFC 1122**, **RFC 1323**, **RFC 2018**, **RFC 2581**.
 ### 3.5.1 The TCP Connection
  - TCP is said to be **connection-oriented** because before one application can begin to send data to another, they must send some `preliminary segments` to each other to establish the `parameters` of the `ensuing data transfer`.
- - As part of the TCP connection establishment, both sides of the connection will initialize many TCP `state variables`.\
+ - As part of the TCP connection establishment, both sides of the connection will `initialize` many TCP `state variables`.\
  &nbsp;
  - The TCP "connection" is not an end to end **TDM or FDM** circuit as in  **circuit-switched networks**.
  - Nor is it a a **virtual circuit**, as the `connection state` resides *`entirely`* in the two `end systems`.
@@ -86,19 +87,23 @@
  &nbsp;
   - **Full-duplex service:** if there is a TCP connection between `process A` on `one host` and and `process B` on `another host`, the application-layer data can flow from process B to process A at the *same time* as application-layer data flows from process A to process B.
   - **Point-to-point service:** a TCP connection is between a single sender and a single receiver.
-  - **Three-way handshake:** 
+  - **Three-way handshake:** \
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/344e40tx7gL5-Mn1SLv7SVC4iE39f01u-_8GvgWVXPGBi61NfGYHysfrMKjkZuNd8w3mVWNNS7Ld)
      1. The client process first informs the client transport layer that it wants to   establish a connection to a process in the server by sending a segment to the server.
     2. The server responds with a second special TCP segment.
     3. The client responds again with a third special segment which may contain playload.
  - **Once a TCP connection is established and data is sent through a socket:** 
     - TCP directs this data to the connection's **send buffer** that is set aside during the initial three-way handshake.
     - From time to time, TCP will grab `chunks of data` from the send buffer and pass the data to the `network layer`.
-    - The TCP specification states that TCP should send that data in segments at its `own convenience`.\
+    - The TCP specification [RFC 793] states that TCP should send that data in segments at its `own convenience`.\
  &nbsp;
     - The maximum amount of data that can be grabbed and placed in a segment is limited by **maximum segment size (MSS)**.
-      - Typically set by first determining the length of the *`largest link-layer frame`* that can be sent by the local sending host: (**maximum transmission unit: MTU**).
+      - Typically set by first determining the length of the **`largest link-layer frame`** that can be sent by the `local sending host`: (**maximum transmission unit: MTU**).
       - Then setting the MSS to ensure that a TCP segment (when encapsulated in an IP datagram) plus the TCP/IP header length will fit into a single link layer frame. 
-      - Both `Ethernet` and `PPP link-layer` protocols have an MSS of 1,500 bytes.
+      - Both `Ethernet` and `PPP link-layer` protocols have an MSS of 1,500 bytes.\
+&nbsp;
+   - Each side of the connection has its own send and receive buffer.
 
 ![enter image description here](https://lh3.googleusercontent.com/3SLOvX1IqRtlzDev-9CBuUHGh8EX_J4GKdJdVgkRAKXYXq2uUtslQOQAXTtlPhIzBUU6_r88kEBv)
 ### 3.5.2 TCP segment structure
@@ -106,20 +111,78 @@
 &nbsp;
 #### *Data field*
  - ***Large file***: such as an image as part of a Web page, is typically broken into chunks of  size MSS (except for the last chunk which will often be less than MSS).
- - ***Interactive applications /remote login applications like Telnet***:often transmit data chunks that are smaller than the MSS. With Telnet, that data field in the TCP segment is often only `1 byte`.
+ - ***Interactive applications /remote login applications like Telnet***: often transmit data chunks that are smaller than the MSS. With Telnet, that data field in the TCP segment is often only `1 byte`.
 #### *Other fields*
- - The *32-bit* **sequence number** field and the *32-bit* **acknowledgement number** field are used by the TCP sender and receiver in implementing a `reliable data transfer`.
+ - **Source and Destination port numbers:** which are used for multiplexing/ de-multiplexing data from/to upper layer applications.
+ - **Internet checksum field:** just like in a UDP segment.
+ - The *32-bit* **sequence number** field and the *32-bit* **acknowledgement number** field are used by the TCP sender and receiver in implementing a `reliable data transfer service`.
  - The *16-bit* **receive window** field is used for `flow control`. It is used to indicate the `number of bytes a receiver is willing to accept`.
  - The *4-bit* **header length** field specifies the `length of the TCP header` in `32-bit words`. 
     - The TCP header can be of `variable length` due to the TCP options field. If it is empty, the TCP header length is `20 bytes`.
 - The `optional` and `variable-length` **options** field is used when a sender and a receiver negotiate the maximum segment size or as a window scaling factor in for use in high-speed networks. 
 - The **flag field** contains *6 bits*.
-  1. ***ACK bit:*** is used that the value in the acknowledgement number is valid.
+  1. ***ACK bit:*** is used to indicate that the value in the acknowledgement number is valid.
   2. ***RST bit, SYN bit and FIN bit:*** are used for connection setup and teardown.
   3. ***PSH bit:*** when set, this indicate that the receiver should pass the data to the upper layer immediately.
   4. ***URG bit*** indicates that there is data in the segment that the sending-side upper-layer entity has marked as "urgent".
-   - The location of the last byte of this urgent data is indicated by the 16-bit **urgent data pointer field**.
+     - The location of the last byte of this urgent data is indicated by the 16-bit **urgent data pointer field**.
 
+### Sequence Numbers and Acknowledgement Numbers
+- TCP views data as **`unstructured, but ordered stream of bytes`**.
+- TCP's use of sequence numbers reflects this view in that sequence numbers are over the stream of **transmitted bytes** and *not* over the series of transmitted segments.
+- **Sequence number:** the byte-stream number of the first byte in the segment.\
+&nbsp;
+> Scenario:
+> 1. Suppose that process in Host A wants to send a stream of data to process in Host B over a TCP connection.
+> 2. The TCP in Host A will implicitly number each byte in the data stream.
+> 3. Suppose that the data stream consists of a file consisting of `500,00 ` bytes.
+> 4. Suppose that the MSS is `1,000` bytes.
+> 5. Suppose that the first byte of the data stream is `0`.
+> 6. Suppose that TCP constructs `500` segments of the data stream.
+
+> The first segment gets assigned sequence number 0.
+
+> The second segment gets assigned sequence number 1000.
+
+> The second segment gets assigned sequence number 2000.
+
+![enter image description here](https://lh3.googleusercontent.com/fv83QNX5e8BvToBuZf9t7NKbIAp5mU6ugnNaWP530_2xthCdFsL5luAd01VXst3GEImWYJ2SS1p0)
+ - Recall that TCP is full duplex, so that Host A may be receiving data from Host B while it sends data to Host B.
+ - The acknowledgement number that Host A puts in its segment is the sequence number of the next byte Host A is expecting from Host B.
+
+> Scenario 1:
+> 1. Suppose that Host A has received all bytes number 0 through 535 from B and suppose that is about to send a segment to Host B.
+> 2. Host A is waiting for Byte 536 and all subsequent bytes in Host B's data stream.
+> 3. So Host A puts 536 in the acknowledgment number field of the segment to B.
+
+> Scenario 2:
+> 1. Suppose that Host A has received one segment from Host B containing bytes `0 through 535`.
+> 2. Another segment containing bytes `900 through 1,000`.
+> 3. For some reason, Host A has not yet received bytes `536 through 899`.
+> 4. In this example, Host A is still waiting for the byte 536 (and beyond) in order to re-create B's data stream.
+> 5. Thus, A's next segment to B will contain 536 in the acknowledgement number field.
+> 6. Because TCP only acknowledges bytes up to the first missing byte in the stream, TCP is said to provide **cumulative acknowledgements**.
+
+> What does a host do when it receives out-of-order segments in a TCP connection?
+
+1. The receiver immediately discards out-of-order segments (which `can simplify receiver design`).
+2. The receiver immediately keeps out-of-order bytes and waits for the missing bytes to fill in the gaps.
+ - The second choice is more `efficient` in terms of `network bandwidth`, and is the approach `taken in practice`.\
+&nbsp;
+ - Both sides of the TCP connection **`randomly choose`** an initial sequence numbers.
+ - This is done to minimize the possibility that a segment that is still present in the network from an earlier, already-terminated connection between these two hosts is mistaken for a valid segment in a later connection between these same two hosts (which also happen to be using the port numbers as the old connection).
+
+#### Telnet: A Case Study for Sequence and Acknowledgment Numbers
+- **Telnet:** 
+  - Popular application-layer protocol used for remote login.
+  - It runs over TCP and is designed to work between any pair of hosts.
+  - An interactive application.
+  - Many users now prefer to use the SSH protocol rather than Telnet, since data sent in a Telnet connection is **`not encrypted`**.\
+ &nbsp;
+ - Suppose Host A initiates a Telnet session with Host B.
+ - Because Host A initiates the session, it is labelled the `client`, and Host B is labeled the `server`.
+ - Each character typed by the client will be sent to the remote host .
+ - The remote host will send back a copy of each character, which will be displayed on the 
 ### 3.5.5 Flow Control
 > When the TCP connection receives bytes that are `correct` and in `sequence`, it places the data in the receive buffer.
 
