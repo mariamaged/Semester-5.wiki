@@ -182,7 +182,24 @@
  - Suppose Host A initiates a Telnet session with Host B.
  - Because Host A initiates the session, it is labelled the `client`, and Host B is labeled the `server`.
  - Each character typed by the client will be sent to the remote host .
- - The remote host will send back a copy of each character, which will be displayed on the 
+ - The remote host will send back a copy of each character, which will be displayed on the Telnet user's screen.
+ - This **"echo back"** is used to ensure that characters seen by the Telnet user have already been received and processed at the remote site.\
+ &nbsp;
+ - We suppose that the starting **`sequence number`** are 42 and 79 for the client and host respectively.
+> 1. Three segments are sent.
+> 2. The **first segment** is sent from the client to the server, containing the `1-byte ASCII representation` of the letter 'C' in its data field. This first segment also has `42` in its `sequence number field`. Also, because the client has not yet received any data from the server, the first segment will have `79` in acknowledgement number field.
+> 3. The **second segment** has the `1-byte ASCII representation` of the letter 'C' in its data field. This second segment has the `sequence number` `79`, the initial sequence number of the server-to-data flow of this TCP connection, as this is the first byte of data that the server is sending. By putting `43` in the `acknowledgment field`, the server is telling the client that it has successfully received everything up through byte 42 and is now waiting for bytes 43 onwards.
+> 4. The **third segment** has the sole purpose of acknowledging the data it has received from the server. This segment has an `empty data field`. The segment has `80` in the `acknowledgment number field` because the client has received the stream of bytes up through byte sequence number 79 and it is now waiting for byte 80 onwards. You might think it odd that this segment also has the `sequence number 43` since the segment contains no data. But **because TCP has a sequence number field**, the segment needs to have some sequence number.\
+&nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/ytLwWzi2DkI6HSrv60WfQYFLBCKrm46IZ8CyQLfcCzYcJ-HI2SOukOpRDZwgVRqnMuwBwjd0BWPk)
+ ### 3.5.4 Reliable Data Transfer
+ - With IP service,
+    - Datagrams can overflow router buffers and never reach their destination.
+    - Datagram can arrive out of order.
+    - Bits in the datagram can get corrupted (flipped from 0 to 1 and vice versa).
+ - TCP's reliable data transfer ensures that:
+    - The data stream that a process reads out of its receive buffer is **uncorrupted**, **with gaps**, **without duplication**, and **in sequence**.
+    - That is, the byte stream is exactly the same byte stream that was sent by the end system on the other side of the connection.
 ### 3.5.5 Flow Control
 > When the TCP connection receives bytes that are `correct` and in `sequence`, it places the data in the receive buffer.
 
