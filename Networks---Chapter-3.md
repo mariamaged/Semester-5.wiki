@@ -198,8 +198,62 @@
     - Datagram can arrive out of order.
     - Bits in the datagram can get corrupted (flipped from 0 to 1 and vice versa).
  - TCP's reliable data transfer ensures that:
-    - The data stream that a process reads out of its receive buffer is **uncorrupted**, **with gaps**, **without duplication**, and **in sequence**.
+    - The data stream that a process reads out of its receive buffer is **uncorrupted**, **without gaps**, **without duplication**, and **in sequence**.
     - That is, the byte stream is exactly the same byte stream that was sent by the end system on the other side of the connection.
+  - It was conceptually easier to assume that an individual timer is associated with **each** transmitted but not yet acknowledged segment.
+     - Timer management can require considerable overhead.
+  - Thus, `the recommended TCP timer management procedures` use only a **single retransmission timer**, even if there are multiple transmitted but not yet acknowledged segments.
+
+> Scenario: we suppose that data is being sent in only one direction, from Host A to Host B, and that Host A is sending a large file.
+
+![enter image description here](https://lh3.googleusercontent.com/sEvBrvxmBj96dEhsbZWYNfoycnF8BrKnOpwfykl-wvsiLIfEDTWVp38TPQxN-alqBaBAKiXON5eP)
+- **Event 1:** data received from application above.
+   - Note that if the timer is already not running for some other segment, TCP starts the timer when the segment is passed to IP.
+   - It is helpful to think of the timer as being associated with the oldest unacknowledged segment.
+   - The expiration interval for this timer is the **TimeoutInterval**, which is calculated from **EstimatedRTT** and **DevRTT**.
+ - **Event 2:** timeout.
+    - TCP responds to the timeout event by re-transmitting the segment that caused the timeout.
+    - TCP then restarts the timer.
+ - **Event 3:** arrival of an acknowledgement segment (ACK) from the receiver (more specifically, a segment containing a valid ACK field value).
+    - One the occurrence of this event, TCP compares the ACK value **y** with its variable **SendBase**.
+    - The TCP state variable **SendBase** is the sequence number of the oldest unacknowledged byte.
+    - TCP uses `cumulative acknowledgements`, so that **y** acknowledges the receipt of all bytes before byte number **y**.
+    - If y>SendBase, then the ACK is acknowledging one or more previously unacknowledged segments.
+    - Thus, the sender updates its SendBase variable.
+    - It also restarts the timer if there currently are any not-yet-acknowledged segments.
+
+#### A Few Interesting Scenarios
+##### First
+- Host A sends one segment to Host B.
+- Suppose that this segment has sequence number `92` and contains `8 bytes`.
+- After sending this segment, Host A waits for a segment from B with `acknowledgement number` `100`.
+- Although the segment from A is received at B, the acknowledgement from B to A get lost.
+- In this case, the timeout event occurs, and the Host A re-transmits the same segment.
+- Of course, when Host B receives the re-transmission, it `observes from the sequence number that the segment contains data that has already been received`.
+- Thus, TCP in Host B will discard the bytes in the re-transmitted segment.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/bL8xEnrBrnhFEoh51lJEeVJutWIxgVFMoJrV8BsdT-hermke4_PuAV1WaBg9EoVwlsBGgI4N-msw)
+
+##### Second
+- Host A sends **two segments** back to back.
+- The first segment has sequence number `92` and `8 bytes` of data.
+- The second segment has sequence number `100` and `20 bytes` of data.
+- Suppose that both segments arrive intact at B, and B sends two separate acknowledgements for each of these segments.
+- The first of these acknowledgements has acknowledgment number 100; the second has acknowledgement number 120.
+- When the timeout event occurs, Host A re-sends the first segment with sequence number 92 and restarts the timer.
+- As long as the ACK for the second segment arrives before the new timeout, the second segment will not be re-transmitted.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/skS4MEvj2w3odCKHVKxeK74ifPkMW9jNuqvG8Y5Bx-87XJGOk39qihckZXYLZ4qb27AF4mnSzapT)
+
+##### Third
+- Suppose that Host A sends the two segments, exactly as in the second example.
+- The acknowledgement of the first segment is **lost** in the network.
+- But just before the timeout event, Host A receives an acknowledgement with acknowledgment number 120.
+- Host A therefore knows that Host B has received ***everything*** up through byte 119.
+- So Host A does not resend either of the two segments.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/-PtmPHyZp2eh5FGKCNFK0HMKH6PHlcxHzBoY6PakNP7sJp0bwtyogD_ZbzYmMbgs5XyUK7CjtlL9)
+
 ### 3.5.5 Flow Control
 > When the TCP connection receives bytes that are `correct` and in `sequence`, it places the data in the receive buffer.
 
