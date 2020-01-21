@@ -253,7 +253,19 @@
 - So Host A does not resend either of the two segments.\
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/-PtmPHyZp2eh5FGKCNFK0HMKH6PHlcxHzBoY6PakNP7sJp0bwtyogD_ZbzYmMbgs5XyUK7CjtlL9)
-
+#### Fast Retransmit
+- One of the problems with timeout-triggered re-transmissions is that the timeout period can be **relatively long**.
+- When a segment is lost, this long timeout period forces the sender to delay re-sending the lost packet, thereby **increasing the end-to-end delay**.
+- Fortunately, the sender can often detect packet loss well before the timeout event occurs by noting so-called **duplicate ACKs**.\
+&nbsp;
+ - **A duplicate ACK:** is an ACK that re-acknowledges a segment for which the sender has `already received an earlier acknowledgement`.
+ - Because a sender often sends a `large number of segments back to back`, if one segment is lost, there will likely be many back-to-back duplicate ACKs
+ - If the TCP sender receives **three duplicate ACKs** for the same data, it takes this as an indication that the segment following the segment that has been ACKed three times has been lost.
+ - In this case, the TCP sender performs a **fast retransmit**.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/UprHVi7mFzbrDhPhMAMo4N4MlbZyrj3b2vbXpZmXJs1Dl8mP_NFnbtcZlttolvh_0X-tz8ixf_pm)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/BFeflpPgyfY3Vt-CmZo32EYqeD5MZ3jCrttjfVa8Flx8jPdnvMsSCog2Kv0uBwknzXkcZoNeL-8Y) 
 ### 3.5.5 Flow Control
 > When the TCP connection receives bytes that are `correct` and in `sequence`, it places the data in the receive buffer.
 
