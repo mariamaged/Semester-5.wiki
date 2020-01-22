@@ -271,10 +271,12 @@
 
 > The associated application process will read data from this buffer,  but not `necessarily` at the `instant` the data `arrives`.
 
-> If the application is relatively slow at reading the data, the sender can easily **overflow** the connection's receive buffer by sending too much data too quickly.
+> If the application is **relatively slow at reading the data**, the sender can easily **overflow** the connection's receive buffer by sending too much data too quickly.
+
+> We suppose throughout this section that the TCP implementation is such that the TCP receiver discards out-of-order segments.
  - TCP provides flow control by having the `sender` maintain a `variable` called **receive window**.
 - Because TCP is full-duplex, the sender at each side of the connection maintains a distinct receive window.
- - Informally, the receive window is used to give the sender an idea of how much free buffer space is available at the receiver.\
+ - Informally, the receive window is used to give the sender an idea of how `much free buffer space` is available at the receiver.\
  &nbsp;
   - Suppose that Host A is sending data to Host B:
      - ***LastByteRead:*** the number of the last byte in the data stream read from the buffer by the application process in B.
@@ -305,29 +307,54 @@
   - Eventually, the buffer will be begin to empty and the acknowledgements will contain a non-zero rwnd value.
 
 ## 3.7 TCP Congestion Control
- - TCP must use `end-to-end` congestion control rather than `network-assisted` congestion control, since the IP layer provides no explicit feedback to the end systems regarding network congestion.
+> TCP must use `end-to-end` congestion control rather than `network-assisted` congestion control, since the IP layer provides no explicit feedback to the end systems regarding network congestion.
  - The TCP congestion-control mechanism keeps track of an additional variable called **congestion window**. 
  - The congestion window, denoted by ***cwnd***, imposes a `constraint` on the `rate` at which a `TCP sender` can `send traffic` into the network.
  - Specifically, the amount of acknowledged data at a sender may not exceed the minimum of cwnd and rwnd:
-![enter image description here](https://lh3.googleusercontent.com/t4W5AP3jYpAzE1oX23cczqDrbMBpV64vCNwdCnCaAO3SqBiftOhDHSxeJ5bZCq0UPacDM-yN7YEK)\
+![enter image description here](https://lh3.googleusercontent.com/JKohO9V1AaLaIMunT9wP3DwcoLrsAHUwYcdq4Bu-S-XIxjhZgA7G5onU7CcdY_vzlM0-NXKWbC5E)\
 &nbsp;
   - In order to focus on congestion control, let us assume that the `TCP receive buffer` is so `large` that the receive window constraint can be ignored.
+  - We will also assume that the sender always has data to send, i.e., that all segments in the congestion window are sent.
   - Consider a connection for which `loss` and `packet transmission delays` are negligible.\
  &nbsp;
-  - At the beginning of every RTT, the constraint permits the sender to send ***cwnd*** bytes of data into the connectioon.
+  - At the beginning of every RTT, the constraint permits the sender to send ***cwnd*** bytes of data into the connection.
   - At the end of the RTT, the sender receives acknowledgments for the data.
   - Thus, the `sender's send rate` is roughly `cwnd/RTT bytes/sec`.
 
 #### Perceiving congestion in the network
  - **Loss event:** at a TCP sender is the occurrence of either a `timeout` or the `receipt of four ACKs (one origin acknowledgement and three duplicate acknowledgements) triggered by the transmission of a lost segment`.
- - When there is excessive congestion, then one or more buffers along the path `overflows`, causing a datagram (containing a TCP segment) to be dropped.\
+ - When there is `excessive congestion`, then `one or more router buffers` along the path `overflows`, causing a `datagram` (containing a TCP segment) to be `dropped`.\
+ &nbsp;
+ ##### Congestion-free
+> When a loss event does not occur.
+ - In this case, acknowledgements for previously unacknowledged segments will be received at the TCP sender.
+ - TCP will take the arrival of these acknowledgements as an indication that `all is well`-the segments being transmitted into the network are being successfully delivered into the destination- and will use acknowledgements to **increase its congestion window**.\
  &nbsp;
  - If acknowledgements arrive at a `relatively slow rate `( if the end-to-end path has (1) *high delay* or contains a (2) *low-bandwidth link*), then the congestion window will be increased at a `relatively slow rate`.
  - If acknowledgements arrive at a `relatively high rate`, then the congestion window will be `increased more quickly`.
- - Because TCP uses `acknowledgments` to trigger (or clock) its increase in congestion window size, TCP is said to be ***self clocking***.
+ - Because TCP uses `acknowledgments` to trigger (or clock) its increase in congestion window size, TCP is said to be ***self clocking***.\
+&nbsp;
+ - **TCP Congestion Control Algorithm**: was first described by **Jacobson 1988** and is first standardized in **RFC 5681**.
+ - This algorithm has three main components:
+    - Slow Start.
+    - Congestion Avoidance.
+    - Fast Recovery.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/Z9qOZ9LnHQWEpu-lEBX_m9t3MVXIPzTs355O7H9vs9hfzG9jQi4fHM7KMrX8o7bdIjy0DUYxk7YW)
 
-#### Guidelines
- - A **lost segment** implies congestion, and hence, the TCP sender's rate should be decreased.
- - An **acknowledged segment** indicates that the network is delivering the sender's segment to the receiver, and hence, the sender's rate can be increased.
- - **Bandwidth probing:**
-   
+### Slow Start
+- When a TCP connection begins, the value of **cwnd** is typically `initialized` to a small value of **1 MSS**, resulting in an initial sending rate of roughly **MSS/RTT**.
+  - For example, if **MSS = 500 bytes** and **RTT = 200 msec**, the resulting initial sending rate is only about **20 kbps**.
+ - In the slow-start state, the value of **cwnd** begins at **1 MSS** and `increases` by `1 MSS` every time a transmitted segment is `first acknowledged`.
+ - TCP sends the first segment into the network and waits for an acknowledgement.
+ - When this acknowledgment arrives, the TCP sender increases the congestion window by 1 MSS and sends two maximum sized segments.
+ - These segments are then acknowledged, with the sender increasing the congestion window by 1 MSS **for each of the acknowledged** segments, giving a congestion window of 4 MSS.
+ - This process results in a **doubling** of the sending rate **every RTT**.
+ - Thus, the TCP starts `slow` but `grows exponentially`.\
+ &nbsp;
+  - **If there is a loss event indicated by a timeout**, the TCP sender
+    -  Sets the value of cwnd to 1 MSS.
+    - Begins the Slow Start Process.
+    - Sets the value of a second state variable, **ssthresh** to **cwnd/2**.\
+  &nbsp;
+  ![enter image description here](https://lh3.googleusercontent.com/29yFC5TZaS0u4jVF9Bp57pdXThieWOqwuKim6Fxis8aboqB_-2ePdvHvgPMSRU3__BHJLBI8yAdq)
