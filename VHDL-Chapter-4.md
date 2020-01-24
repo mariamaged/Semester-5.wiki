@@ -1,6 +1,6 @@
 # Chapter 4 - VHDL Programming Paradigm
 ## 4.1 Concurrent Statements
- - At the heart of most programming languages are the statements that forma a majority of the associated source code.
+ - At the heart of most programming languages are the statements that form a majority of the associated source code.
  - These statements represent finite quantities of actions to be taken.
  - A statement in an algorithmic programming language such as C or Java represents an action to be taken by the processor.
  - Once the processor finishes one action, it moves onto the next action specified somewhere in the associated source code.\
@@ -35,9 +35,9 @@ ARCHITECTURE my_circuit_arc OF my_circuit IS
 
   BEGIN
     A_out <= A_1 AND A_2;
-	B_out <= B_1 OR B_2;
-	C_out <= (NOT D_1) AND B_2;
-	E_out <= A_out OR B_out OR C_out;
+    B_out <= B_1 OR B_2;
+    C_out <= (NOT D_1) AND B_2;
+    E_out <= A_out OR B_out OR C_out;
 
   END my_circuit_arc;  
 ```
