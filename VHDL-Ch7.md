@@ -61,7 +61,7 @@ ARCHITECTURE my_d_ff OF d_ff IS
 
 > Use a `behavioral model` in your description.
 
-> Consider the **S** input to be an `active low`, `synchronous` `input` that sets the **D** flip-flop outputs when asserted.
+> Consider the **S** input to be an `active low`, `synchronous` `input` that `sets` the **D** flip-flop outputs when `asserted`.
 
 #### Black Box
 ![enter image description here](https://lh3.googleusercontent.com/QKKn1Xzw3ajVhuwF56NV9SwRSL_DskZsADuZ_cucXhWSPLZ6E5eGzPFpxW5lVUVzbyqJVUhiou5n)
@@ -97,3 +97,44 @@ ARCHITECTURE my_d_ff_ns OF d_ff_ns IS
 #### Notes
  - The **S** input to the flip flop is made **synchronous** by only allowing it to affect the operation of the flip flop on the rising edge of the system clock.
  - On the rising edge of the clock, the **S** input takes precedence over the **D** input because the state of the **S** input `is checked prior to examining the state of the D input`.
+
+### Example 17
+> Write the VHDL code that describes a `D flip flop`.
+
+> Use a `behavioral model` in your description.
+
+> Consider the **R** input to be an `active-high`, `asynchronous` `input` that `resets` the D flip flop when `asserted`.
+
+#### Black Box
+![enter image description here](https://lh3.googleusercontent.com/TyHGRp2vtMe-kQMVTvLWgOqoWDOQzVszr3aLRuReZXc_aEPcJDgdKGa3HitkafgPwSWtAay-WDuu)
+####  Code
+```vhdl
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.numeric_std.all;
+
+ENTITY d_ff_r IS
+  PORT(
+    D, R: IN STD_LOGIC;
+    CLK: IN STD_LOGIC;
+    Q: OUT STD_LOGIC    
+      );
+END d_ff_r;  
+  
+ARCHITECTURE my_d_ff_r OF d_ff_r IS
+  BEGIN
+    dff: PROCESS(R, CLK) IS
+  		BEGIN 
+          IF(R = '1') THEN
+            Q <= '0';
+          ELSIF(FALLING_EDGE(CLK)) THEN 
+            Q <= D;
+          END IF;
+        END PROCESS dff;  
+    
+  END my_d_ff_r;  
+```
+#### Notes
+ - The reset input is **independent of the clock** and **takes priority over the clock**.
+ - This prioritization is done by making the reset condition the first condition in the if statement. Evaluation of the other conditions continues if the **R** input does not evaluate to `'1'`.
+ - The **falling_edge()** is used to make the D flip-flop falling-edge-triggered. Once again this function is defined in one of the included libraries.
