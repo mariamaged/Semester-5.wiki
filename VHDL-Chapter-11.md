@@ -46,14 +46,14 @@
 
 ```vhdl
 TYPE my_type IS RANGE 0 TO 100;
-CONST my_const : my_type := 31;
+CONSTANT my_const : my_type := 31;
 ```
 
 - Custom data type when you want to implement a ROM (read-only memory):
 
 ```vhdl
 TYPE memory IS ARRAY(0 TO 19) OF STD_LOGIC_VECTOR(7 DOWNTO 0);
-CONST my_rom : memory := (
+CONSTANT my_rom : memory := (
 0 => "11111111"
 2 => "11110111"
 5 => "11001111"
@@ -66,7 +66,7 @@ OTHERS => "00000000"
 
 - The use of integer types aids in the design of `algorithmic-type VHDL code`.
 - The range of the integer type is -2,147,483,648 to 2,147,483,647.
-- These numbers should seem familiar since they represent the standard `32-bit range` for a `signed number`: <a  href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;-&space;(2^{31})&space;$&space;to&space;$&space;&plus;(2^31&space;-1)"  target="_blank"><img  src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;-&space;(2^{31})&space;$&space;to&space;$&space;&plus;(2^31&space;-1)"  title="\large - (2^{31}) $ to $ +(2^31 -1)"  /></a>.
+- These numbers should seem familiar since they represent the standard `32-bit range` for a `signed number`: <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;-(2^{31})&space;$&space;to&space;$&space;&plus;(2^{31}-1)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;-(2^{31})&space;$&space;to&space;$&space;&plus;(2^{31}-1)" title="-(2^{31}) $ to $ +(2^{31}-1)" /></a>.
 - Other type of integers include natural and positive types.
 - These types are basically integers with shifted ranges.
 ```vhdl
@@ -132,7 +132,7 @@ END arch;
  - Using lower-case for the letters will `generate an error`.\
  &nbsp;
  - The std_logic type is a *`resolved version`* of the *`std_ulogic`* types.
- - Resolved means that unlike std_ulogic types, when you std_logic type signals, you can assign multiple drivers to the same signal without having the **compiler** complaining about it.\
+ - Resolved means that unlike std_ulogic types, when you use std_logic type signals, you can assign multiple drivers to the same signal without having the **compiler** complaining about it.\
  &nbsp;
   - The 'Z' is generally used when dealing with bus structures.
   - This allows a signal or set of signals (a bus) to have the possibility of being driven by multiple sources without the need to generate a resolution function.
