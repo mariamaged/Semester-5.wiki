@@ -34,3 +34,11 @@
 
 ## 6.5 Concatenation Operator
 ![enter image description here](https://lh3.googleusercontent.com/5W1DJWfiZHVvcQ5HtlExnyKd07NQnxtD-0eNVGgm0BHkX4X7F1GJOuHN7W0lH6MNT3znyrguizgh)
+
+## 6.2 Modulus and Remainder Operators
+- Both the remainder operator **rem** and the modulus operator **mod** are applied to **integer types**.
+- A general rule followed by many programmers is to avoid using the **mod** operator when dealing with **`negative numbers`** because answers are sometimes **`counter-intituitive`**.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/2X0Yh2yj-gWQhfAMtuG0DzAVuBg2IJtESwUJH_Hx-w8FwfeJZyAwjfOk-5laaeCQC9S7Ys282JaX)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/PAotYPxBTxZVKrysiSWQXFroxYcRxJFAV9uZObqMMedsx3-qoS-oM-ZNxirrF-L6IFTdftoP248Z)
