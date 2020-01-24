@@ -147,7 +147,7 @@ END my_ckt_f3;
   
 -- Architecture
 ARCHITECTURE f3_1 OF my_ckt_f3 IS
-  SIGNAL A1, A2: STD_LOGIC -- intermediate signals
+  SIGNAL A1, A2: STD_LOGIC; -- intermediate signals
   
   BEGIN
     A1 <= ((NOT L) AND (NOT M) AND N);
