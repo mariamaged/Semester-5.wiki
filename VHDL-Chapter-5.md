@@ -51,7 +51,7 @@ ARCHITECTURE dataflow OF my_xor IS
 -- Architecture (behavioral)
 ARCHITECTURE behavioral OF my_xor IS
   BEGIN
-    xor_proc: PROCESS(A, B)
+    xor_proc: PROCESS(A, B) IS
        BEGIN
          F <= A XOR B;
        END PROCESS xor_proc;
@@ -87,12 +87,12 @@ ARCHITECTURE behav OF my_system IS
   SIGNAL A1: STD_LOGIC;
   
   BEGIN
-    some_proc: PROCESS(A, B, C)
+    some_proc: PROCESS(A, B, C) IS
       VARIABLE x, y: INTEGER;
     
       BEGIN
         x:= 74;
-		y:= 67;
+	y:= 67;
         A1 <= A AND B AND C;
         IF (x>y) THEN
           F <= A1 OR B;
@@ -186,7 +186,7 @@ END mux_8t1;
 ARCHITECTURE mux_8t1_arc OF mux_8t1 IS
   BEGIN
     my_mux: PROCESS(Data_in, SEL) 
-  		BEGIN
+  	  BEGIN
           IF (SEL = "111") THEN 
             F_CTRL <= Data_in(7);
           ELSIF(SEL = "110") THEN 
@@ -205,8 +205,8 @@ ARCHITECTURE mux_8t1_arc OF mux_8t1 IS
             F_CTRL <= Data_in(0);
           ELSE 
             F_CTRL <= '0';
-          END IF;![enter image description here](https://lh3.googleusercontent.com/OG0XwvqFuRsbtw64poHVoEKem5h2HD2QJ7-Hh6lLQX5261s27k9ZLgxz-QUPTZo32cyZYafBV1EA)
-        END PROCESS my_mux;  
+          END IF;
+     END PROCESS my_mux;  
   END mux_8t1_arc;  
 ```
 
