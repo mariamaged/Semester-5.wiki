@@ -21,8 +21,8 @@ ENTITY my_entity IS
 	PORT(
 		port_name_1: IN STD_LOGIC;
 		port_name_2: OUT STD_LOGIC;
-		port_name_3: INOUT STD_LOGIG
-		);
+		port_name_3: INOUT STD_LOGIC
+            );
 ```
 #### Example
 ##### Black Box
@@ -39,7 +39,7 @@ ENTITY killer_ckt IS
 		life_in2: IN STD_LOGIC;
 		ctrl_a, ctrl_b: IN STD_LOGIC;
 		kill_a: OUT STD_LOGIC;
-		kill_b, kill_c: OUT STD_LOGIG
+		kill_b, kill_c: OUT STD_LOGIC
 		);
 END killer_ckt;
 ```
@@ -82,6 +82,7 @@ PORT(
 	sel1, sel0: IN STD_LOGIC;
 	data_out: OUT STD_LOGIC_VECTOR(0 TO 7)
 	);
+END mux4;
 ```
 ## 3.2 VHDL packages
  - Once these packages are included, you will have access to a very large set of: 
@@ -140,7 +141,7 @@ ARCHITECTURE my_arch OF my_ent IS
  - Signals are declared at the top of the architecture body before the keyword `begin`.
  - Variables must be declared inside the process construct and are local.
  - When you want to assign a new value to an object of type signal you use the operator `<=`.
- - Alternatively when, when you want to assign a new value to an object of type variable you will use the operator `:=`.
+ - Alternatively, when you want to assign a new value to an object of type variable you will use the operator `:=`.
 
 ```vhdl
 -- Library declaration
