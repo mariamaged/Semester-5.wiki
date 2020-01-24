@@ -32,7 +32,7 @@
 -- Library declaration
 LIBRARY IEEE;
 USE IEEE.std_logic_1164.all;
-USE IEEE.std_numeric.all;
+USE IEEE.numeric_std.all;
 
 -- Entity
 ENTITY my_xor IS
@@ -72,7 +72,7 @@ ARCHITECTURE behavioral OF my_xor IS
 -- Library declaration
 LIBRARY IEEE;
 USE IEEE.std_logic_1164.all;
-USE IEEE.std_numeric.all;
+USE IEEE.numeric_std.all;
 
 -- Entity
 ENTITY my_system IS
@@ -171,7 +171,7 @@ ARCHITECTURE bad_example OF my_ex IS
 -- Library declaration
 LIBRARY IEEE;
 USE IEEE.std_logic_1164.all;
-USE IEEE.std_numeric.all;
+USE IEEE.numeric_std.all;
 
 -- Entity
 ENTITY mux_8t1 IS
@@ -229,7 +229,7 @@ ARCHITECTURE mux_8t1_arc OF mux_8t1 IS
 -- Library declaration
 LIBRARY IEEE;
 USE IEEE.std_logic_1164.all;
-USE IEEE.std_numberic.all;
+USE IEEE.numeric_std.all;
 
 -- Entity
 ENTITY mux_8to1_ce IS
@@ -301,7 +301,7 @@ ARCHITECTURE mux_8to_ce_arc OF mux_8to1_ce IS
 -- Library declaration
 LIBRARY IEEE;
 USE IEEE.std_logic_1164.all;
-USE IEEE.std_numeric.all;
+USE IEEE.numeric_std.all;
 
 -- Entity
 ENTITY my_example IS
@@ -363,7 +363,7 @@ ARCHITECTURE my_soln_example2 OF my_example IS
 ```vhdl
 LIBRARY IEEE;
 USE IEEE.std_logic_1164.all;
-USE IEEE.std_numeric.all;
+USE IEEE.numeric_std.all;
 
 ENTITY mux_8to1_ce IS 
   PORT(
