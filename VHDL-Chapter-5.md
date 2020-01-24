@@ -345,4 +345,61 @@ ARCHITECTURE my_soln_example2 OF my_example IS
       END PROCESS my_process;  
   END my_soln_example2;  
 ```
-### Exampe 13
+### Example 13
+> Write some VHDL code that implements the `8:1 MUX` shown below.
+
+> Use a `case statement` in your design.
+
+> In the black-box diagram shown below, the CE input is a **chip enable**.
+
+> When CE = '1', the output acts like the MUX of example 10.
+
+> When CE = '0', the output of the MUX is '0'.
+
+#### Black Box
+![enter image description here](https://lh3.googleusercontent.com/OG0XwvqFuRsbtw64poHVoEKem5h2HD2QJ7-Hh6lLQX5261s27k9ZLgxz-QUPTZo32cyZYafBV1EA)
+
+#### Code
+```vhdl
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.std_numeric.all;
+
+ENTITY mux_8to1_ce IS 
+  PORT(
+    Data_in: IN STD_LOGIC_VECTOR(7 DOWNTO 0);
+    SEL: IN STD_LOGIC_VECTOR(2 DOWNTO 0);
+    CE: IN STD_LOGIC;
+    F_CTRL: OUT STD_LOGIC
+      );
+END mux_8to1_ce;  
+  
+  
+ARCHITECTURE my_case_ex OF mux_8to1_ce IS
+  BEGIN
+    my_mux: PROCESS(Data_in, SEL, CE) IS
+  	       BEGIN
+             IF(CE = '1') THEN 
+               CASE(SEL) IS
+                 WHEN "111" => F_CTRL <= Data_in(7);
+                 WHEN "110" => F_CTRL <= Data_in(6);
+                 WHEN "101" => F_CTRL <= Data_in(5);
+                 WHEN "100" => F_CTRL <= Data_in(4);
+                 WHEN "011" => F_CTRL <= Data_in(3);
+                 WHEN "010" => F_CTRL <= Data_in(2);
+			     WHEN "001" => F_CTRL <= Data_in(1);
+                 WHEN "000" => F_CTRL <= Data_in(0);
+		         WHEN OTHERS => F_CTRL <= '0';
+               END CASE;
+             
+            ELSE 
+              F_CTRL <= '0';
+            END IF;     
+           END PROCESS my_mux;  
+  END my_case_ex;  
+```
+- One very important point in the solution to Example 13 is the fact that a **case** statement was **`embedded`** into an **if** statement.
+- The technical name for this style of coding is **nesting**.
+- Nesting sequential statements is `typical` in behavioral models and is used often.
+- This is actually one of the features make behavioral modeling so much more powerful than data-flow modeling.
+  - The reality is that conditional and selective signal assignment statements cannot be nested.
