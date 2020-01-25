@@ -180,7 +180,7 @@ ENTITY ckt_rtl IS
     LDA, LDB: IN STD_LOGIC;
     REG_A, REG_B: OUT STD_LOGIC_VECTOR(7 DOWNTO 0)
       );
-END ckt_rtl1;
+END ckt_rtl;
   
 ARCHITECTURE rtl_structural OF ckt_rtl IS
   	SIGNAL s_mx_out: STD_LOGIC_VECTOR(7 DOWNTO 0);
