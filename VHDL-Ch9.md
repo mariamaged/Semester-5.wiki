@@ -328,7 +328,7 @@ ENTITY gen_parity_check IS
     x: IN STD_LOGIC_VECTOR(n-1 DOWNTO 0);
     y: OUT STD_LOGIC    
       );
-END gen_parity_chec;
+END gen_parity_check;
 
 ARCHITECTURE arch OF gen_parity_check IS
   BEGIN
@@ -354,7 +354,7 @@ ENTITY gen_parity_check IS
     x: IN STD_LOGIC_VECTOR(n-1 DOWNTO 0);
     y: OUT STD_LOGIC    
       );
-END gen_parity_chec;
+END gen_parity_check;
 
 ARCHITECTURE arch OF gen_parity_check IS
   BEGIN
