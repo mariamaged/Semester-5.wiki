@@ -138,3 +138,49 @@ ARCHITECTURE my_d_ff_r OF d_ff_r IS
  - The reset input is **independent of the clock** and **takes priority over the clock**.
  - This prioritization is done by making the reset condition the first condition in the if statement. Evaluation of the other conditions continues if the **R** input does not evaluate to `'1'`.
  - The **falling_edge()** is used to make the D flip-flop falling-edge-triggered. Once again this function is defined in one of the included libraries.
+
+### Example 17
+> Write the VHDL code that describes a `T flip flop`.
+
+> Use a `behavioral model` in your description.
+
+> Consider the **S** input to be an `active-low`, `asynchronous` `input` that `sets` the T flip flop outputs when `asserted`.
+#### Black Box
+![enter image description here](https://lh3.googleusercontent.com/EA3CIuSTIoq1mS-BwkfNMCVXC00arW5UcJ8R7YVe1F3v5MRQLG75O7UZtMa5aOU3UwL6UxPRAKIt)
+#### Code
+ ```vhdl
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.numeric_std.all;
+
+ENTITY t_ff_s IS
+  PORT(
+    T, S: IN STD_LOGIC;
+    CLK: IN STD_LOGIC;
+    Q: OUT STD_LOGIC
+      );
+END t_ff_s;
+  
+  
+ARCHITECTURE my_t_ff_s Of t_ff_s IS
+  	SIGNAL t_tmp: STD_LOGIC;
+  BEGIN
+    tff: PROCESS(CLK, S) IS
+  		BEGIN
+          IF(S = '0') THEN
+            t_tmp <= '1';
+          ELSIF(RISING_EDGE(CLK)) THEN
+            t_tmp <= (T XOR t_tmp);
+          END IF;
+          
+        END PROCESS tff;  
+    Q <= t_tmp;       
+  END my_t_ff_s;  
+```
+#### Notes
+- The `output` of a **D** flip flop is only `dependent` upon the **D** `input` and is not a **`function`** of the present output of the flip-flop.
+- The output of a T flip-flop is dependent upon both the **T** input and the **current output of the flip-flop**.
+
+> **Signals that are declared as outputs can therefore not appear on the right-hand side of a signal assignment assignment operator.**
+
+ - The standard approach to bypassing this apparent limitation in VHDL is to **use intermediate signals** which, as opposed to port signals, do not have mode specifications and can thus be used as either inputs or outputs (can appear on both sides of the signal assignment operator). 
