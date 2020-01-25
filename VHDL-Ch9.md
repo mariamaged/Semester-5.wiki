@@ -193,18 +193,203 @@ ARCHITECTURE ckt1 OF my_compare IS
     SIGNAL p1_out, p2_out, p3_out: STD_LOGIC;
   
  BEGIN
-   x1: PORT MAP big_xnor (A => A_IN(2), 
+   x1: big_xnor PORT MAP (A => A_IN(2), 
                           B => B_IN(2),
                           F => p1_out);
-   x2: PORT MAP big_xnor (A => A_IN(1),
+   x2: big_xnor PORT MAP (A => A_IN(1),
                           B => B_IN(1),
                           F => p2_out);
-   x3: PORT MAP big_xnor (A => A_IN(0),
-                          B => B_IN(1),
+   x3: big_xnor PORT MAP (A => A_IN(0),
+                          B => B_IN(0),
                           F => p3_out);
-   a1: PORT MAP big_and3 (A => p1_out,
+   a1: big_and3 PORT MAP (A => p1_out,
                           B => p2_out,
                           C => p3_out,
                           F => EQ_OUT);
  END ckt1;  
+```
+#### Final Notes
+> The approach used in Listing 9.8 uses what is referred to as **direct mapping** of components.
+ - In this matter, each of the signals in the interface of the design units are `listed` and are `directly associated` with the signals they connect to in the higher-level design using the **=>** operator.
+ - **Advantages:**
+    - Explicit.
+    - Complete.
+    - Orderly.
+    - Allows signals to be listed in any order.
+- **Disadvantages:**
+   - Uses up more space in your VHDL source code.
+
+> The alternative approach to mapping is to use **implied mapping**.
+ - In this approach, connections between externals signals from the design units are associated with signals in the design unit by **order of their appearance** in the mapping statement.
+ - **Advantages:**
+   - Uses less space in the source code.
+ - **Disadvantages:** 
+   - Requires signals to be placed in the proper order.
+#### Code
+```vhdl
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.numeric_std.all;
+
+----------------------------------
+-- Description of XNOR function --
+----------------------------------
+
+ENTITY big_xnor IS
+  PORT(
+    A, B: IN STD_LOGIC;
+    F: OUT STD_LOGIC
+      );
+END big_xnor;
+  
+ARCHITECTURE ckt1 OF big_xnor IS
+  BEGIN
+    F <= (A AND (NOT B)) OR ((NOT A) AND B);
+  END ckt1;  
+--------------------------------------------------------------------
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.numeric_std.all;
+
+-----------------------------------------
+-- Description of 3-input AND function --
+-----------------------------------------
+
+ENTITY big_and3 IS
+  PORT(
+    A, B, C: IN STD_LOGIC;
+    F: OUT STD_LOGIC
+      );
+END big_and3;
+  
+ARCHITECTURE ckt2 OF big_and3 IS
+  BEGIN
+    F <= (A AND B AND C);
+  END ckt2;
+  
+--------------------------------------------------------------------
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.numeric_std.all;
+
+ENTITY my_compare IS
+  PORT(
+    A_IN: IN STD_LOGIC_VECTOR(2 DOWNTO 0);
+    B_IN: IN STD_LOGIC_VECTOR(2 DOWNTO 0);
+    EQ_OUT: OUT STD_LOGIC
+      );
+END my_compare;
+  
+ARCHITECTURE ckt1 OF my_compare IS
+  	COMPONENT big_xnor IS
+  		PORT(
+          A, B: IN STD_LOGIC;
+          F: OUT STD_LOGIC
+            );
+    END COMPONENT;
+  
+    COMPONENT big_and3 IS
+        PORT(
+          A, B, C: IN STD_LOGIC;
+          F: OUT STD_LOGIC
+            );
+     END COMPONENT;
+   
+    SIGNAL p1_out, p2_out, p3_out: STD_LOGIC;
+  
+ BEGIN
+   x1: big_xnor PORT MAP (A_IN(2),B_IN(2),p1_out);
+   x2: big_xnor PORT MAP (A_IN(1),B_IN(1),p2_out);
+   x3: big_xnor PORT MAP (A_IN(0),B_IN(1),p3_out);
+   a1: big_and3 PORT MAP (p1_out,p2_out,p3_out,EQ_OUT);
+ END ckt1;  
+```
+### Same Name Problem
+- Often when dealing with structural designs, different levels of the design will contain the same signal name.
+- The question arises as to whether the `synthesizer` is able to differentiate between the signal names across the hierarchy.
+- VHDL synthesizer, like compilers for high-level languages, are able to handle such instances.
+- Name collision does not occur because the signal name on the left-hand side of the **=>** operator is understood to be internal to the component while the signal on the right-hand side is understood to reside in the next level up in the hierarchy.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/v8Kaq5K8F8u0go7MxqTPZJiUEqZPpOfGvnSiyFpHL0ajSd0HZKQ2O_JJErG68sosDVlMpSCVNndI)
+## 9.2 Generic Map
+- Often it is desirable to write code that is generic.
+- For instance a `routine` that performs a certain task on an input array of a **generic size**.
+> Let suppose that we want to implement a piece of code of a parity check routine that returns `1` when the input N-size array is an `even number`. and `0` when the N-size array is an `odd number`.
+ - Even and odd numbers refer to the number of ones in the std_logic_vector.
+#### Code for Low-level Design Units
+```vhdl
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.numeric_std.all;
+
+ENTITY gen_parity_check IS
+  GENERIC(n: POSITIVE);
+  PORT(
+    x: IN STD_LOGIC_VECTOR(n-1 DOWNTO 0);
+    y: OUT STD_LOGIC    
+      );
+END gen_parity_chec;
+
+ARCHITECTURE arch OF gen_parity_check IS
+  BEGIN
+    parity: PROCESS(x) IS
+    	VARIABLE temp: STD_LOGIC := '0';
+      BEGIN
+		FOR i IN x'RANGE LOOP
+          temp := (temp XOR x(i)); 
+        END LOOP;
+          y <= temp;
+      END PROCESS parity;  
+  END arch;  
+```
+#### Full Code
+```vhdl
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.numeric_std.all;
+
+ENTITY gen_parity_check IS
+  GENERIC(n: POSITIVE);
+  PORT(
+    x: IN STD_LOGIC_VECTOR(n-1 DOWNTO 0);
+    y: OUT STD_LOGIC    
+      );
+END gen_parity_chec;
+
+ARCHITECTURE arch OF gen_parity_check IS
+  BEGIN
+    parity: PROCESS(x) IS
+    	VARIABLE temp: STD_LOGIC := '0';
+      BEGIN
+		FOR i IN x'RANGE LOOP
+          temp := (temp XOR x(i)); 
+        END LOOP;
+          y <= temp;
+      END PROCESS parity;  
+  END arch; 
+
+----------------------------------------------------------------------
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.numeric_std.all;
+
+ENTITY my_parity_chk IS
+  PORT(
+    input: IN STD_LOGIC_VECTOR(3 DOWNTO 0);
+    output: OUT STD_LOGIC
+      );
+END my_parity_chk;
+  
+ARCHITECTURE arch OF my_parity_chk IS
+  COMPONENT gen_parity_check IS
+     GENERIC(n: POSITIVE);
+     PORT( 
+       x: IN STD_LOGIC_VECTOR(n-1 DOWNTO 0);
+       y: OUT STD_LOGIC
+         );
+  END COMPONENT;
+  
+  BEGIN
+    cp1: gen_parity_check GENERIC MAP(n => 4) PORT MAP(x => input, y => output);    
+  END arch;  
 ```
