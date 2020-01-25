@@ -24,7 +24,7 @@ END reg8;
 ARCHITECTURE reg8 OF reg8 IS
   BEGIN
     reg: PROCESS(CLK) IS
-  		BEGIN
+  	BEGIN
           IF(RISING_EDGE(CLK)) THEN
             IF(LD = '1') THEN
               REG_OUT <= REG_IN;
