@@ -63,7 +63,7 @@ ENTITY reg8 IS
    CLK, LD: IN STD_LOGIC;
    D_OUT: OUT STD_LOGIC_VECTOR(7 DOWNTO 0)
       );
-END re8;
+END reg8;
   
 ARCHITECTURE reg8 OF reg8 IS
   BEGIN
@@ -175,7 +175,7 @@ ARCHITECTURE COMPARE8B_behavioral OF COMPARE8B IS
               END IF;
             END PROCESS compare;  
     
-  END COMPARE8B_bahvioral;  
+  END COMPARE8B_behavioral;  
 ```
 ## 13.7 BCD to 7-Segment Decoder - Data Flow Model
 ```vhdl
