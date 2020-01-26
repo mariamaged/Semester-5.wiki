@@ -63,7 +63,7 @@ ENTITY reg8 IS
    CLK, LD: IN STD_LOGIC;
    D_OUT: OUT STD_LOGIC_VECTOR(7 DOWNTO 0)
       );
-END re8;
+END reg8;
   
 ARCHITECTURE reg8 OF reg8 IS
   BEGIN
@@ -321,6 +321,9 @@ ARCHITECTURE clkdiv OF clockdivider IS
   END clkdiv;   
 ```
 ### Traffic
+ - Note that for the clock divider you either use:
+   - **USE IEEE.numeric_std.all;** for Unsigned data type and arithmetic operations.
+   - **USE IEEE.std_logic_unsigned.all;** for Std_logic_vector data type and arithmetic operations.
 ```vhdl
 LIBRARY IEEE;
 USE IEEE.std_logic_1164.all;
@@ -384,3 +387,47 @@ ARCHITECTURE traffic OF test IS
         END PROCESS comb_proc;               
    END traffic;
    ```
+  ## Another Shift Register With Clock Divider (/32)
+  ```vhdl
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.numeric_std.all;
+USE IEEE.std_logic_unsigned.all;
+
+ENTITY shift_register_top IS
+  PORT(
+    CLK: IN STD_LOGIC;
+    D: IN STD_LOGIC;
+    LED: OUT STD_LOGIC_VECTOR(7 DOWNTO 0)   
+      );
+END shift_register_top;
+  
+ARCHITECTURE behavioral OF shift_register_top IS
+ 	 SIGNAL clock_div: STD_LOGIC_VECTOR(4 DOWNTO 0) := X"00";
+     SIGNAL shift_reg: STD_LOGIC_VECTOR(7 DOWNTO 0) := X"00";
+  BEGIN
+    clk: PROCESS(CLK) IS
+      BEGIN
+      IF(RISING_EDGE(CLK)) THEN
+        clock_div <= clock_div + 1;
+      END IF;
+      END PROCESS clk;
+        
+     reg: PROCESS(clock_div(4)) IS
+        BEGIN
+          IF(RISING_EDGE(clock_div(4)) THEN
+             shift_reg(7) <= D;
+             shift_reg(6) <= shift_reg(7);
+             shift_reg(5) <= shift_reg(6);
+             shift_reg(4) <= shift_reg(5);
+             shift_reg(3) <= shift_reg(4);
+             shift_reg(2) <= shift_reg(3);
+             shift_reg(1) <= shift_reg(2);
+             shift_reg(0) <= shift_reg(1);
+          END IF;
+          
+        END PROCESS reg;  
+             
+        LED <= shift_reg;
+  END behavioral;  
+```
