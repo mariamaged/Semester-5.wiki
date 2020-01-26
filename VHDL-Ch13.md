@@ -63,7 +63,7 @@ ENTITY reg8 IS
    CLK, LD: IN STD_LOGIC;
    D_OUT: OUT STD_LOGIC_VECTOR(7 DOWNTO 0)
       );
-END reg8;
+END re8;
   
 ARCHITECTURE reg8 OF reg8 IS
   BEGIN
@@ -175,7 +175,7 @@ ARCHITECTURE COMPARE8B_behavioral OF COMPARE8B IS
               END IF;
             END PROCESS compare;  
     
-  END COMPARE8B_behavioral;  
+  END COMPARE8B_bahvioral;  
 ```
 ## 13.7 BCD to 7-Segment Decoder - Data Flow Model
 ```vhdl
@@ -291,3 +291,96 @@ ARCHITECTURE decoder_dataflow OF decoder IS
                 "00000000" WHEN OTHERS;
   END decoder_dataflow;  
 ```
+## Traffic Lights Sheet Question
+### Clock Divider
+```vhdl
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.numeric_std.all;
+USE IEEE.std_logiv_unsigned.all;
+
+ENTITY clockdivider IS
+  PORT(
+    masterclock, clear: IN STD_LOGIC;
+    clkderived: OUT STD_LOGIC
+      );
+END clockdivider;
+  
+ARCHITECTURE clkdiv OF clockdivider IS
+  	SIGNAL q: STD_LOGIC_VECTOR(7 DOWNTO 0);
+  BEGIN
+    divide: PROCESS(masterclock, clr) IS
+      		BEGIN
+              IF(clr = '1') then
+                 q <= (OTHERS => '0');
+              ELSIF(RISING_EDGE(masterclock)) THEN  
+                 q <= q + 1;
+              END IF;                
+            END PROCESS divide;
+   clkderived <= q(6);  
+  END clkdiv;   
+```
+### Traffic
+```vhdl
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.numeric_std.all;
+USE IEEE.std_logic_unsigned.all;
+
+ENTITY test IS
+  PORT(
+    clk, clr: IN STD_LOGIC;
+    lights: OUT STD_LOGIC_VECTOR(5 DOWNTO 0)
+      );
+END test;
+  
+ARCHITECTURE traffic OF test IS
+ 	 TYPE state_type IS (ST0, ST1, ST2, ST3, ST4, ST5);
+ 	 ATTRIBUTE ENUM_ENCODING: STRING;
+ 	 ATTRIBUTE ENUM_ENCODING OF state_type: TYPE IS "";
+  	 SIGNAL PS, NS: state_type;
+     SIGNAL count: INTEGER;
+  BEGIN
+    sync_proc: PROCESS(clk, clr, NS) IS
+      BEGIN
+        IF(clr = '1') THEN
+          PS <= ST0;
+          COUNT <= 0;
+        ELSIF(RISING_EDGE(clk)) THEN
+          PS <= NS;
+        END IF;
+      END PROCESS sync_proc;  
+          
+    comb_proc: PROCESS(PS) IS
+        BEGIN
+          CASE(PS) IS
+            WHEN ST0 =>
+                IF(COUNT < 390625) THEN NS <= ST0; COUNT <= COUNT + 1;
+          		ELSE NS <= ST1; COUNT <= 0;
+      			END IF;
+            WHEN ST1 =>
+                IF(COUNT < 78125) THEN NS <= ST1; COUNT <= COUNT + 1;
+				ELSE NS <= ST2; COUNT <= 0;
+				END IF;
+            WHEN ST2 =>
+            	IF(COUNT < 78125) THEN NS <= ST2; COUNT <= COUNT + 1;
+				ELSE NS <= ST3; COUNT <= 0;
+				END IF;
+            WHEN ST3 =>
+                IF(COUNT < 390625) THEN NS <= ST3; COUNT <= COUNT + 1;
+				ELSE NS <= ST4; COUNT <= 0;
+				END IF;
+            WHEN ST4 =>
+            	IF(COUNT < 78125) THEN NS <= ST4; COUNT <= COUNT + 1;
+				ELSE NS <= ST5; COUNT <= 0;
+				END IF;
+            WHEN ST5 =>
+            	IF(COUNT < 78125) THEN NS <= ST5; COUNT <= COUNT + 1;
+				ELSE NS <= ST0; COUNT <= 0;
+				END IF;
+            WHEN OTHERS =>
+                NS <= ST0;
+            END CASE;
+        END PROCESS comb_proc;               
+   END traffic;
+   ```
