@@ -18,9 +18,9 @@
 
  - The inputs labelled *Parallel Inputs* are used to signify inputs that act in parallel on each of the storage elements. This includes `enables`, `presets` and `clears`.
  - The inputs labelled *State Transition Inputs* include the external inputs that control the state transitions. These inputs include external inputs used to decode `Mealy-Type` external outputs.
- - The `Present State` signals are used by the `Combinatorial Process` block for both next state decoding and output decoding.
+ - The `Present State` signals are used by the `Combinatorial Process` block for both `next state decoding` and `output decoding`.
 
-## VHDL Behavioural Representation of FSMs
+## VHDL Behavioral Representation of FSMs
 #### Example 1
 ![enter image description here](https://lh3.googleusercontent.com/9Qck9jJ9prV_SfILZYJrtQkd4D5wY2MHEV77URdoq17mBUZTe8lDarE2xxa8CVkOvJDVJokrk_v6)\
 &nbsp;
@@ -154,9 +154,11 @@ ARCHITECTURE myfsm2 OF my_fsm2 IS
 ---
 #### Example 2
 ![enter image description here](https://lh3.googleusercontent.com/TElktXruKB2TWrgB2eu-g2KD4cr5Z0XOd2d-oSTygPYeGpskTy-yfOldHmmpaFTfkpAUNdaSdgf5)
+> **Three state FSM** with one `Mealy type external output` and one `external input`.
 
+> Since there are three states, the solution requires **at least two state variables** to handle the three states. They are handles as a bundled signal.
 #### Black Box Diagram
-![enter image description here](https://lh3.googleusercontent.com/TElktXruKB2TWrgB2eu-g2KD4cr5Z0XOd2d-oSTygPYeGpskTy-yfOldHmmpaFTfkpAUNdaSdgf5)
+![enter image description here](https://lh3.googleusercontent.com/XoWw15bkkoCdt8zm3EvGel4FJ3X_I_V0deodUfFcLXBBotoB2zfDW81SK8j0fNipfaXJvuGtUOij)
 
 #### Code
 ![enter image description here](https://lh3.googleusercontent.com/l6CtnNLKWmUZ4X1sVdYNzBX7yK7ajHbOLlxYOPgSrh2nzZO0XWC7bc7EOEdG4_DEkAlmCl3NWNtp)
@@ -233,7 +235,9 @@ ARCHITECTURE myfsm3 OF my_fsm3 IS
 ---
 #### Example 3
 ![enter image description here](https://lh3.googleusercontent.com/u7La0uLgXZcKJ5-pcPWRCarEPRlTlu0kXnnSsCyoKw8zRAOiWjKWFqhi1M8u5-e6aNMoO77JfWDB)
+> It contains **four states**, one external input and twp external outputs.
 
+> This is a hybrid FSM in that the if contains both a **Mealy** and **Moore-type** output but in this case, the FSM would be considered a Mealy-type FSM.
 #### Black Box Diagram
 
 ![enter image description here](https://lh3.googleusercontent.com/3B1MG_vg5ErKUzsOyx7y7NY4eJSiXCpmeqdg8l6qIiAHTGGuz1JHaGL8WBefvZX51ER0oWUX8dK1)
@@ -325,3 +329,87 @@ ARCHITECTURE myfsm4 OF my_fsm4 IS
    - The bracket-like symbols used in equation 8.1 indicate a ceiling function.
   
 ![enter image description here](https://lh3.googleusercontent.com/OVW3y9xt4L5GzEIYPrb-4G4nmfu5AADD5s7Z_zXr7X1smUF20MOnPPKaZB0ps6hqNwSNiDHsBBDd)
+
+### Example 21
+![enter image description here](https://lh3.googleusercontent.com/LTpDbhBVQkZOF8ln2nc4JChZbc_FYUMsKqYLOxMtz098iuAjWneO_nGmPzk6PTIb4RwnQo8PE75h)
+
+> The state diagram shows four states, `one external input` X, `two external outputs` Z1 and Z2 with the Z2 output being a **Mealy output**.
+
+- Listing 8.5 shows the modifications to the entity declaration required to convert the full encoding used in Example 20 to a **pseudo one-hot encoding**.
+- Listing 8.6 shows the required modifications to the state variables output assignment in order to move from enumeration types to a special form of assigned types.
+  - Forcing the state variables to be truly encoded using one-hot encoding requires these two extra lines of code.
+  - These two lines of code essentially force the VHDL synthesizer to represent each state of the FSM with **its own storage element**.
+  - In other words, each state is represented by the **`"string"`** modifier as listed.
+  - This forces four bits per state to be remembered by the FSM implementation which essentially requires 4 flip flops.
+
+```vhdl
+LIBRARY IEEE;
+USE IEEE.std_logic_1164.all;
+USE IEEE.numeric_std.all;
+
+ENTITY my_fsm4 IS
+  PORT(
+    CLK, RESET: IN STD_LOGIC;
+    X: IN STD_LOGIC;
+    Y: OUT STD_LOGIC_VECTOR(3 DOWNTO 0);
+    Z1, Z2: OUT STD_LOGIC
+      );
+END my_fsm4;
+  
+ARCHITECTURE fsm4 OF my_fsm4 IS
+ 	 TYPE state_type IS (ST0, ST1, ST2, AT3);
+     ATTRIBUTE ENUM_ENCODING: STRING;
+     ATTRIBUTE ENUM_ENCODING OF state_type: TYPE IS "1000 0100 0010 0001";
+ 	 SIGNAL PS, NS: state_type;
+  BEGIN
+    sync_proc: PROCESS(NS, CLK, RESET) IS
+      BEGIN
+        IF(RESET = '1') THEN
+          PS <= ST0;
+        ELSIF(RISING_EDGE(CLK)) THEN
+          PS <= NS;
+        END IF;
+      END PROCESS sync_proc;  
+  
+    comb_proc: PROCESS(PS, X) IS
+        BEGIN
+          Z1 <= '0'; Z2 <= '0';
+      	  CASE(PS) IS
+            WHEN ST0 =>
+            	Z1 <= '1';
+       			IF(X = '0') THEN NS <= ST1; Z2 <= '0';
+				ELSE NS <= ST0; Z2 <= '1';
+				END IF;
+            
+            WHEN ST1 =>
+                Z1 <= '1';
+				IF(X = '0') THEN NS <= ST2; Z2 <= '0';
+				ELSE NS <= ST1; Z2 <= '1';
+				END IF;
+            
+            WHEN ST2 =>
+                Z1 <= '0';
+				IF(X = '0') THEN NS <= ST3; Z2 <= '0';
+				ELSE NS <= ST2; Z2 <= '1';
+				END IF;
+            
+            WHEN ST3 =>
+               Z1 <= '1';
+			   IF(X = '0') THEN NS <= ST0; Z2 <= '0';
+			   ELSE NS <= ST3; Z2 <= '1';
+			   END IF;
+            
+            WHEN OTHERS => 
+               NS <= ST0;
+			   Z1 <= '1'; Z2 <= '0';
+          END CASE;
+        END PROCESS comb_proc;  
+            
+     WITH PS SELECT
+            Y <= "1000" WHEN ST0,
+                 "0100" WHEN ST1,
+                 "0010" WHEN ST2,
+                 "0001" WHEN ST3,
+                 "1000" WHEN OTHERS;
+  END fsm4;  
+```
