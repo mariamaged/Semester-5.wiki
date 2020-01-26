@@ -175,7 +175,7 @@ ARCHITECTURE COMPARE8B_behavioral OF COMPARE8B IS
               END IF;
             END PROCESS compare;  
     
-  END COMPARE8B_bahvioral;  
+  END COMPARE8B_behavioral;  
 ```
 ## 13.7 BCD to 7-Segment Decoder - Data Flow Model
 ```vhdl
@@ -403,7 +403,7 @@ ENTITY shift_register_top IS
 END shift_register_top;
   
 ARCHITECTURE behavioral OF shift_register_top IS
- 	 SIGNAL clock_div: STD_LOGIC_VECTOR(4 DOWNTO 0) := X"00";
+ 	 SIGNAL clock_div: STD_LOGIC_VECTOR(4 DOWNTO 0) :=;
      SIGNAL shift_reg: STD_LOGIC_VECTOR(7 DOWNTO 0) := X"00";
   BEGIN
     clk: PROCESS(CLK) IS
