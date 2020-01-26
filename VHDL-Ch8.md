@@ -102,7 +102,7 @@ ENTITY my_fsm2 IS
        CLR, CLK:IN STD_LOGIG;
        Y, Z1:OUT STD_LOGIC);
 
-END myfsm_2;  
+END my_fsm2;  
   
   
 ARCHITECTURE myfsm2 OF my_fsm2 IS
