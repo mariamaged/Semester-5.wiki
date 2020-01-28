@@ -276,7 +276,7 @@
 > - Some examples are the images that are used for navigation across the site, as well as common style sheets and scripts.
 > -  It would be wasteful to fetch all of these resources for these pages each time they are displayed because the browser already has a copy.
  - **Web cache/proxy server:** is a network entity that satisfies HTTP requests on behalf of the original Web server.
- - The web cache has its own **`disk storage`** and keeps **`copies of recently requested objected in its storage`**.
+ - The web cache has its own **`disk storage`** and keeps **`copies of recently requested objects in its storage`**.
  - A web browser can be configured so that all of the user's HTTP requests are first directed to the Web cache.
 
 1. The browser establishes a TCP connection to the Web cache and sends an HTTP request for the object to the Web cache.
@@ -433,16 +433,6 @@ Thus, this second solution provides an even lower response time than the first s
 3. The local DNS name server sends the entire query to the edu name server (a.edu-servers.net). That server returns the name server for UW.
 4. The local DNS name server then sends the query to the UW name server. If the domain name being sought was in the English department, the answer would be found, as the UW zone includes the English department.
 5. But the computer science department has chosen to run its own name server. The query returns the name address of the UW Computer science name server.
-
-##### Recursive Query
- - When the host flits.cs.vu.nl sends its query to the local name server, that name server handles the resolution on behalf of flits until its has the desired answer to return. 
- - It **does not return partial answers**.
- - They might be helpful but they are not what the query was seeking.
-
-##### Iterative Query 
- - On the other hands, the root name server (and each subsequent name address) does not recursively continue the query for the local name address.
- - It just returns a partial answer and moves on to the next query.
- - The local name server is responsible for continuing the resolution by issuing further queries.
 
 ##### DNS Caching
  - DNS extensively exploits DNS caching in order to:
