@@ -70,11 +70,12 @@
 ### Reliable Data Transfer
  - Packets can get lost within a computer network. For example, a packet can `overflow a buffer in a router`, or can be `discarded by a host or router after having some of its bits corrupted`.
  - One important service that a transport-layer protocol can potentially provide to an application is process-to-process reliable data transfer.
- - **Loss-tolerant applications**, most notably multimedia applications such as conversational audio/video that can tolerate some amount of data loss.
+ - **Loss-tolerant applications**, most notably multimedia applications such as conversational audio/video, can tolerate some amount of data loss.
 
 ### Throughput
  - The rate at which the sending process can deliver bits to the receiving process.
- - These observations lead to another natural service that a transport-layer protocol could provide --> `guaranteed available throughput at some specified rate`. With such a service, the application could request a guaranteed throughput of r bits/sec, and the transport protocol would then ensure that the available throughput is always at least r bits/sec.
+ - These observations lead to another natural service that a transport-layer protocol could provide --> `guaranteed available throughput at some specified rate`. 
+ - With such a service, the application could request a guaranteed throughput of r bits/sec, and the transport protocol would then ensure that the available throughput is always at least r bits/sec.
  - **Elastic applications** can make use of as much, or as little, throughput as happens to be available.
 
 ### Timing
