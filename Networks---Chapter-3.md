@@ -1,3 +1,4 @@
+
 # Networks - Chapter 3
 ## 3.1
 > A transport layer protocol provides for **logical communication** between application processes running on different hosts.
@@ -309,7 +310,7 @@
 ## 3.7 TCP Congestion Control
 > TCP must use `end-to-end` congestion control rather than `network-assisted` congestion control, since the IP layer provides no explicit feedback to the end systems regarding network congestion.
  - The TCP congestion-control mechanism keeps track of an additional variable called **congestion window**. 
- - The congestion window, denoted by ***cwnd***, imposes a `constraint` on the `rate` at which a `TCP sender` can `send traffic` into the network.
+ - The ***congestion window***, denoted by ***cwnd***, imposes a `constraint` on the `rate` at which a `TCP sender` can `send traffic` into the network.
  - Specifically, the amount of acknowledged data at a sender may not exceed the minimum of cwnd and rwnd:
 ![enter image description here](https://lh3.googleusercontent.com/JKohO9V1AaLaIMunT9wP3DwcoLrsAHUwYcdq4Bu-S-XIxjhZgA7G5onU7CcdY_vzlM0-NXKWbC5E)\
 &nbsp;
@@ -345,16 +346,56 @@
 ### Slow Start
 - When a TCP connection begins, the value of **cwnd** is typically `initialized` to a small value of **1 MSS**, resulting in an initial sending rate of roughly **MSS/RTT**.
   - For example, if **MSS = 500 bytes** and **RTT = 200 msec**, the resulting initial sending rate is only about **20 kbps**.
- - In the slow-start state, the value of **cwnd** begins at **1 MSS** and `increases` by `1 MSS` every time a transmitted segment is `first acknowledged`.
+ - In the slow-start state, the value of **cwnd** begins at **1 MSS** and `increases` by `1 MSS` every time a transmitted segment is `first acknowledged`.\
+&nbsp;
  - TCP sends the first segment into the network and waits for an acknowledgement.
  - When this acknowledgment arrives, the TCP sender increases the congestion window by 1 MSS and sends two maximum sized segments.
  - These segments are then acknowledged, with the sender increasing the congestion window by 1 MSS **for each of the acknowledged** segments, giving a congestion window of 4 MSS.
  - This process results in a **doubling** of the sending rate **every RTT**.
  - Thus, the TCP starts `slow` but `grows exponentially`.\
  &nbsp;
-  - **If there is a loss event indicated by a timeout**, the TCP sender
-    -  Sets the value of cwnd to 1 MSS.
-    - Begins the Slow Start Process.
-    - Sets the value of a second state variable, **ssthresh** to **cwnd/2**.\
+ ![enter image description here](https://lh3.googleusercontent.com/hfSbl62H96Abg9YdDSlTz12fu7xI7pNEDwus6rNHa8ijiQEhULX_BTB-zNuQbks006hHWSUQ6Fr_)
+ - TCP's congestion-avoidance behaves the same when a timeout occurs. 
+   - The value of **ssthresh** is updated to half the value of **cwnd**.
+   - The value of **cwnd** is set to **1 MSS**.
+   - TCP transitions into Slow Start State.\
   &nbsp;
-  ![enter image description here](https://lh3.googleusercontent.com/29yFC5TZaS0u4jVF9Bp57pdXThieWOqwuKim6Fxis8aboqB_-2ePdvHvgPMSRU3__BHJLBI8yAdq)
+  - Since **ssthresh** is half the value of **cwnd** when congestion was last detected, it might be reckless to keep doubling **cwnd** when it `reaches or surpasses` the value of **ssthresh**.
+    - Thus when the value of **cwnd** equals **ssthresh**, slow start `ends` and TCP transitions into `congestion avoidance state`.\
+  &nbsp;
+ - In the case of **triple duplicate ACKs**, the network is still continuing to deliver segments from sender to receiver (as indicated by the receipt of duplicate ACKs).
+   - So TCP's behavior to this type of event should be less drastic than with a timeout-indicated loss.
+   - TCP `halves` the value of **cwnd** (adding in 3 MSS for good measure to account for the triple duplicate ACKs received).
+   - Records the value of **ssthresh** to be `half` the value of **cwnd**.
+   - TCP then transitions to Fast Recovery state.
+### Congestion Avoidance
+- On entry to the congestion-avoidance state, the value of **cwnd** is `approximately half its value` when congestion was last encountered.
+- Thus, rather than doubling the value of **cwnd** every RTT, TCP adopts a more conservative approach and increases the value of **cwnd** by just a single MSS every RTT.
+  - A common approach is for the TCP sender to increase cwnd by MSS bytes **(MSS/cwnd)** whenever a new acknowledgement arrives.
+  - If **`MSS = 1460 bytes`**, **`cwnd = 14, 600 bytes`**.
+  - Then **`10 segments are being sent within an RTT`**.
+  - Each arriving ACK increases the congestion window by (1/10) MSS.
+  - Thus, the value of the congestion window will have increased by one MSS when all 10 segments have been received.\
+&nbsp;
+ - TCP's congestion-avoidance behaves the same when a timeout occurs. 
+   - The value of **ssthresh** is updated to half the value of **cwnd**.
+   - The value of **cwnd** is set to **1 MSS**.
+   - TCP transitions into Slow Start State.\
+&nbsp;
+ - In the case of a triple duplicate ACKs, the network is still continuing to deliver segments from sender to receiver (as indicated by the receipt of duplicate ACKs).
+   - So TCP's behavior to this type of event should be less drastic than with a timeout-indicated loss.
+   - TCP `halves` the value of **cwnd** (adding in 3 MSS for good measure to account for the triple duplicate ACKs received).
+   - Records the value of **ssthresh** to be `half` the value of **cwnd**.
+   - TCP then transitions to Fast Recovery state.
+
+### Fast Recovery
+- The value of **cwnd** is increased by 1 MSS for **every duplicate ACK** received for the missing segment that caused TCP to enter the fast recovery state.
+- When an ACK arrives for the missing segment, TCP enters the congestion-avoidance state after **deflating (setting it to ssthresh)** the **wongestion window**.\
+&nbsp;
+> Fast recovery is a recommended, but not required, component of TCP.
+
+|TCP version| Implements Fast Recovery? |
+|--|--|
+| TCP Tahoe | No |
+| TCP Reno | Yes |
+![enter image description here](https://lh3.googleusercontent.com/6zCqzQPHBsp8sGvEgMGXzpEYExlghTE1wMPZEWQ78YZEyCMU9Mu5qnxkI5NnHZsjigdRL7F4LjFh)
